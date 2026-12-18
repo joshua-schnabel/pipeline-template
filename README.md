@@ -1,0 +1,122 @@
+# pipeline-template
+
+The CI/CD standard shared by [huginn.io](https://github.com/joshua-schnabel/huginn.io)
+and [muninn.io](https://github.com/joshua-schnabel/muninn.io): a pipeline that
+keeps a released Rust project current **without its maintainer**, and asks for
+a person only when something needs a decision or is broken.
+
+This repository holds the standard itself, the files to build it from, and the
+agents and skills that work with it. It is written to be used by an AI agent
+that has never seen either project.
+
+## What you can do with it
+
+| You want to | Read | With Claude Code |
+|---|---|---|
+| Understand the pipeline and why it is shaped this way | [`standard/principles.md`](standard/principles.md) | — |
+| **Build** the pipeline in a project | [`standard/build.md`](standard/build.md) | skill `pipeline-build` |
+| **Audit** a pipeline against the standard | [`standard/audit.md`](standard/audit.md) | skill `pipeline-audit` |
+| Set up what only the maintainer can | [`standard/setup.md`](standard/setup.md) | — |
+| Watch a release through | [`standard/requirements/05-release.md`](standard/requirements/05-release.md) | skill `release-watch` |
+
+## Layout
+
+| Path | Holds |
+|---|---|
+| [`standard/`](standard/) | The specification: principles, decisions, the numbered requirements, pitfalls, setup, build order, audit procedure. Plain Markdown, no tool assumed. |
+| [`templates/`](templates/) | Workflows, scripts, rulesets and configuration to copy into a project. |
+| [`agents/`](agents/) | Subagents that audit, verify and review. Each reports; none fixes, merges or changes a setting. |
+| [`skills/`](skills/) | Procedures: build the pipeline, audit it, watch a release. |
+| [`docs/adr/`](docs/adr/) | Decisions about this repository itself. |
+| `.claude-plugin/` | The manifests that make the repository installable as a Claude Code plugin. |
+
+## The standard in one paragraph
+
+Two branches: `dev` integrates, `main` releases. Every change is a pull
+request, gated by three fan-in checks that are derived from the workflow's own
+structure. The image is built once and the same bytes are scanned, tested and
+published. Dependency updates arrive from Dependabot and a weekly
+`cargo update`, wait out a cooldown, and merge by themselves — except
+third-party actions and major bumps. Every Friday a patch release goes out if
+only dependencies moved and everything is green. Secrets live in environments
+that admit protected refs only; writes come from two GitHub Apps with one-hour
+tokens; commits are signed by being created through the API. Daily scans watch
+what nobody touched, and one issue reports whatever needs a person.
+
+The full list is well over a hundred numbered requirements, each with a check
+command and an expected result: [`standard/README.md`](standard/README.md).
+
+## Using it
+
+### With any agent
+
+Clone the repository, or read it on GitHub, and point the agent at
+[`standard/README.md`](standard/README.md). Everything it needs is Markdown and
+shell. Where a file says `${CLAUDE_PLUGIN_ROOT}`, read "the root of this
+repository".
+
+### With Claude Code
+
+The repository is a plugin and its own marketplace. A project opts in with two
+entries in its committed `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "pipeline-template": {
+      "source": { "source": "github", "repo": "joshua-schnabel/pipeline-template" }
+    }
+  },
+  "enabledPlugins": { "pipeline@pipeline-template": true }
+}
+```
+
+Each clone then installs it once:
+
+```bash
+claude plugin install pipeline@pipeline-template --scope project
+```
+
+The agents appear as `pipeline:<name>` and the skills as `/pipeline:<name>`.
+Updates come with `claude plugin update pipeline@pipeline-template`, or by
+themselves once auto-update is switched on for the marketplace (`/plugin` →
+Marketplaces). Why a plugin and not a submodule or a sync job:
+[ADR-0001](docs/adr/0001-agents-and-skills-ship-as-a-plugin.md).
+
+A project supplies its own names — image, registries, app logins, document
+paths — in one file, [`.github/pipeline-profile.yml`](standard/profile.md).
+Nothing in this repository names a project.
+
+## Agents
+
+| Agent | Does | Model |
+|---|---|---|
+| [`conformance-auditor`](agents/conformance-auditor.md) | Checks a project's pipeline files against every file-based requirement | sonnet |
+| [`settings-auditor`](agents/settings-auditor.md) | Checks rulesets, environments, secret names and Actions settings | sonnet |
+| [`workflow-auditor`](agents/workflow-auditor.md) | Security review of a change to workflows or the scripts they run | opus |
+| [`ci-triage`](agents/ci-triage.md) | Classifies a failed run: infrastructure, flaky, advisory, MSRV, defect | sonnet |
+| [`release-verifier`](agents/release-verifier.md) | Verifies a finished release end to end | haiku |
+| [`dependabot-reviewer`](agents/dependabot-reviewer.md) | Reviews a Dependabot pull request that is not auto-merged | sonnet |
+| [`changelog-guard`](agents/changelog-guard.md) | Checks the changelog after a merge between the two branches | haiku |
+| [`suppression-steward`](agents/suppression-steward.md) | Rechecks every vulnerability suppression before it expires | opus |
+| [`docs-drift-checker`](agents/docs-drift-checker.md) | Finds documentation that no longer matches the repository | sonnet |
+| [`adr-scribe`](agents/adr-scribe.md) | Writes one decision record from a decision the caller describes | sonnet |
+| [`security-auditor`](agents/security-auditor.md) | A full security audit pass; expensive, on request only | fable |
+
+## Skills
+
+| Skill | Use it when |
+|---|---|
+| [`pipeline-build`](skills/pipeline-build/SKILL.md) | a project should get the pipeline, or one of its parts |
+| [`pipeline-audit`](skills/pipeline-audit/SKILL.md) | a pipeline should be checked against the standard |
+| [`release-watch`](skills/release-watch/SKILL.md) | a release is running and should be followed to the verified Release |
+
+## What an agent never does here or in a project
+
+Push to a protected branch. Merge or approve a pull request. Change repository
+settings, secrets or rulesets. Push a release tag. Those are the maintainer's,
+and [`standard/setup.md`](standard/setup.md) is the list.
+
+## Contributing
+
+[`AGENTS.md`](AGENTS.md) is the guide, for people and agents alike.

@@ -1,0 +1,42 @@
+# .github/pipeline-profile.yml — the project's side of the pipeline standard.
+#
+# Read by the shared agents and skills (joshua-schnabel/pipeline-template).
+# No workflow reads it. Everything here is public information: names, never
+# secrets. The format is specified in standard/profile.md.
+
+# The tag or commit of pipeline-template this project was last audited against.
+standard: "<tag-or-commit>"
+
+image:
+  name: "<image>"                      # __IMAGE_NAME__ in the templates
+  title: "<project title>"             # __PROJECT_TITLE__
+  dockerhub: "<dockerhub-user>/<image>"
+  ghcr: "ghcr.io/<owner>/<image>"
+  platforms: ["linux/amd64", "linux/arm64"]
+
+apps:
+  release: "<release-app-slug>"        # its commits appear as <slug>[bot]; __RELEASE_APP_SLUG__
+  maintenance: "<maintenance-app-slug>"
+
+release:
+  assets: ["<image>-{version}.cdx.json", "test-report.md"]
+  housekeeping_branch: "release/prepare-after-v{version}"
+
+workspace:
+  crate_prefix: "<prefix>"             # __CRATE_PREFIX__: the workspace's own crates
+  source_dirs: ["crates"]              # where non-test code lives, for reachability checks
+
+docs:
+  pipeline: "docs/ci-cd.md"
+  workflows: "docs/workflows.md"
+  releasing: "docs/releasing.md"
+  roadmap: "docs/roadmap.md"
+  security_audit: "docs/security-audit.md"
+  adr: "docs/adr"
+
+# Deliberate deviations from the standard. An audit reports these as N/A with
+# the reason instead of FAIL. One entry per requirement ID.
+deviations: []
+#  - id: IMG-02
+#    reason: "single-architecture image; arm64 is not a deployment target"
+#    decided: "YYYY-MM-DD"
