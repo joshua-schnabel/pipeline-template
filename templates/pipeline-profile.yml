@@ -10,6 +10,7 @@ standard: "<tag-or-commit>"
 image:
   name: "<image>"                      # __IMAGE_NAME__ in the templates
   title: "<project title>"             # __PROJECT_TITLE__
+  description: "<one line>"            # __IMAGE_DESCRIPTION__
   dockerhub: "<dockerhub-user>/<image>"
   ghcr: "ghcr.io/<owner>/<image>"
   platforms: ["linux/amd64", "linux/arm64"]

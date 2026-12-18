@@ -76,7 +76,8 @@ bytes that ship.
 ### IMG-10 · SHOULD · A failed vulnerability-database download is retried once from another registry
 
 - **Check:** `grep -n "TRIVY_DB_REPOSITORY" $W/ci.yml $W/image-scan.yml`
-- **Expect:** each scan has a second attempt that prefers another database
-  mirror; a finding fails both.
+- **Expect:** the first scan in `ci.yml`'s `scan` job and the daily scan each
+  have a second attempt that prefers another database mirror; a finding fails
+  both attempts.
 - **Why:** rate limits on the default registry are the most frequent
   infrastructure failure of this stage.

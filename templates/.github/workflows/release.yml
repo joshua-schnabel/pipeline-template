@@ -401,6 +401,8 @@ jobs:
             echo "docker pull ${GHCR_REPO}:${V}"
             echo '```'
             echo ""
+            # TEMPLATE: the three lines below are the origin project's
+            # operating advice. Replace them with your own, or delete them.
             echo "The image is distroless and runs as nonroot. Mount the config"
             echo "read-only and the InfluxDB token as a file — see"
             echo "[\`docs/hardening.md\`](https://github.com/${GITHUB_REPOSITORY}/blob/v${V}/docs/hardening.md)."

@@ -41,12 +41,55 @@ afterwards.
 |---|---|---|
 | `__IMAGE_NAME__` | the image's name on both registries, without the namespace; also the prefix of the SBOM asset | `ci.yml`, `release.yml`, `image-scan.yml` |
 | `__PROJECT_TITLE__` | the `org.opencontainers.image.title` label | `ci.yml` |
+| `__IMAGE_DESCRIPTION__` | the `org.opencontainers.image.description` label, one line | `ci.yml` |
 | `__RELEASE_APP_SLUG__` | the release app's slug, used only as the local git identity before a commit is recreated through the API | `release.yml`, `release-dispatch.yml` |
 | `__CRATE_PREFIX__` | prefix shared by the workspace's own crates, so the automatic changelog entry lists dependencies and not the workspace's version bump | `scripts/auto-release-check.sh` |
+
+Nothing validates these values, so keep to what the origin project's literals
+were:
+
+- `__IMAGE_NAME__` matches `^[a-z0-9]+([._-][a-z0-9]+)*$` — no `/`, no
+  uppercase. It ends up in registry references, in a file name and inside
+  double-quoted shell strings.
+- `__CRATE_PREFIX__` is used as a regular expression prefix:
+  `^<prefix>(-[a-z]+)?` followed by a tab. It must match the workspace's own
+  crates and no third-party crate; a prefix such as `tokio` would hide
+  `tokio-*` from the automatic changelog entry.
+- An unreplaced `__IMAGE_NAME__` fails loudly, because uppercase is not a
+  valid image reference. The others would pass silently — the `grep` above is
+  the only thing that catches them.
+
+Two places are marked `# TEMPLATE:` instead of carrying a placeholder, because
+they need rewriting rather than a name: the `integration` job in `ci.yml`, and
+the operating advice in `release.yml`'s release notes.
+
+Some comments point into the origin project's documents. Read them as follows:
+
+| A comment says | Here it is |
+|---|---|
+| `AGENTS.md §6`, on the recursion guard or on gawk | [`standard/pitfalls.md`](../standard/pitfalls.md), PIT-01 and PIT-27 |
+| `AGENTS.md §7`, on version numbers in prose | requirement `DOC-07` |
+| `docs/ci-cd.md`, "Where the secrets live" or "What can reach a credential" | [`standard/requirements/06-credentials.md`](../standard/requirements/06-credentials.md); your own pipeline document should carry the same sections |
+| `docs/versioning.md` | your project's versioning policy, if it has one |
 
 Comments that name the origin project or one of its issues (`huginn.io#51`) are
 records of the incident that produced a rule. Leave them; they are not
 placeholders.
+
+## Decisions you take over with the files
+
+Copying a workflow copies the decision behind it. Three are wide enough to
+name here; all are argued in [`standard/principles.md`](../standard/principles.md):
+
+- **`release-dispatch.yml` releases by itself every week** when only
+  dependencies moved (D-11). Remove the `schedule` trigger to keep releases
+  manual.
+- **Changes under `.github/`, `.claude/` and `scripts/` ride along** in such a
+  release, so an auto-merged action update reaches the release branch's
+  credentialed workflows without a human step (requirement `AUTO-08`).
+- **`dev`'s scripts run with the release app's key** at the next release,
+  because the release jobs check `dev` out. A change merged to `dev` is
+  therefore as trusted as one merged to `main`.
 
 ## Rulesets
 
@@ -60,7 +103,7 @@ the maintainer: an agent does not change repository settings.
   app's numeric id, or add the app to the bypass list in the UI after
   importing.
 - Import the two branch rulesets only **after** the three gate jobs have
-  reported once on the default branch. A required check that has never reported
+  reported once — on the pull request that adds the workflows is enough. A required check that has never reported
   blocks every pull request. [`standard/setup.md`](../standard/setup.md) has
   the order.
 

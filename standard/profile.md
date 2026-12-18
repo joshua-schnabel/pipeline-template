@@ -10,7 +10,7 @@ project-specific an agent needs is in one file in the project:
 No workflow reads it. It holds names — never a secret, a token or a key — and
 everything in it is public.
 
-A filled-in template is [`templates/pipeline-profile.yml`](../templates/pipeline-profile.yml).
+The template to fill in is [`templates/pipeline-profile.yml`](../templates/pipeline-profile.yml).
 
 ## Keys
 
@@ -19,6 +19,7 @@ A filled-in template is [`templates/pipeline-profile.yml`](../templates/pipeline
 | `standard` | string | Tag or commit of the standard the project was last audited against |
 | `image.name` | string | Image name without namespace; also the SBOM asset's prefix |
 | `image.title` | string | The image's `org.opencontainers.image.title` |
+| `image.description` | string | The image's `org.opencontainers.image.description`, one line |
 | `image.dockerhub` | string | `<user>/<image>` on Docker Hub |
 | `image.ghcr` | string | `ghcr.io/<owner>/<image>` |
 | `image.platforms` | list | Platforms built, e.g. `linux/amd64` |

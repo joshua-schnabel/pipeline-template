@@ -37,8 +37,8 @@ Some checks only pass later. Say so instead of reporting them green.
 | Workflows merged, rulesets not yet added | gates report but do not block | "gates run; not required until setup step 4" |
 | Scheduled workflow merged to `dev` only | it never runs (pitfall `PIT-05`) | "inactive until the next release" |
 | No image published yet | compare mode treats every finding as new | "first scan is effectively strict" |
-| No release yet | `SIG-05`, `SIG-06`, `REL-16` cannot be checked | `N/A`, with the step that will make them checkable |
-| Tag ruleset not yet added | anyone with push rights can create a `v*` tag | "open until the first release went through (setup step 6)" |
+| No release yet | `SIG-05` and `SIG-06` cannot be checked | `N/A`, with the step that will make them checkable |
+| Tag ruleset not yet added | anyone with push rights can create a `v*` tag; `REL-16` fails | "open until the first release went through (setup step 6)" |
 
 ## The three orders that lock a repository
 

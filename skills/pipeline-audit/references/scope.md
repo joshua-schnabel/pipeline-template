@@ -19,10 +19,10 @@ names, and Actions settings. Agent: `settings-auditor`.
 | MON | MON-06 |
 | SET | SET-01 to SET-08 |
 
-`CRED-04` and `CRED-15` have a half on each side: the workflow files say which
-job reads a secret and how actions are pinned; the API says where the secret
-is and whether pinning is enforced. Report one row each, with both pieces of
-evidence.
+`CRED-15` has a half on each side: the workflow files show how actions are
+pinned, the API shows whether pinning is enforced. Report one row, with both
+pieces of evidence; whichever auditor runs alone reports its half and names
+the other as not checked.
 
 `CRED-19` and `SET-07` are facts only the maintainer can confirm. Without that
 confirmation they are `UNCLEAR`.

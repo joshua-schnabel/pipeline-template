@@ -16,8 +16,8 @@ the way you would treat a change to a workflow that holds a secret.
 
 ## 2. Working with the maintainer
 
-- **Language:** reply to the maintainer (**Joshua**) in **German**. Everything
-  committed is in **English**.
+- **Language:** reply to the maintainer in **German**. Everything committed is
+  in **English**.
 - **Autonomy:** act within the rules in section 3, report concisely, ask only
   at genuine forks. Land work as a pull request.
 - **Verify before writing.** Every statement about the pipeline must be
@@ -73,7 +73,8 @@ replaced by placeholders ([`templates/README.md`](templates/README.md)).
 - **After changing a template:** `actionlint` over
   `templates/.github/workflows/`, `shellcheck --severity=warning
   templates/scripts/*.sh`, and `grep -rnE "huginn|muninn" templates/` — what
-  that prints must be historical references in comments, nothing live.
+  that prints must be a record of an incident in a comment, or sit inside a
+  block marked `# TEMPLATE:`. Nothing else.
 - **A new third-party action** is a decision for the maintainer: it needs an
   entry in every project's allowed list.
 
@@ -102,8 +103,10 @@ replaced by placeholders ([`templates/README.md`](templates/README.md)).
 ## 7. Before reporting a pull request as ready
 
 1. `claude plugin validate .` passes.
-2. Every relative link resolves; every requirement ID that is referenced
-   exists (`docs-drift-checker`).
+2. Every relative link resolves, and every requirement, pitfall and decision
+   that is referenced exists **and is the one the sentence means**. Ask
+   `docs-drift-checker` for exactly that, and name the whole repository as
+   its scope — by default it reads neither `standard/` nor `agents/`.
 3. A change under `templates/` was read by `workflow-auditor`.
 4. A changed check command was run against a real project, and the pull
    request says against which commit.
@@ -119,7 +122,8 @@ checks itself. Use them without asking in these cases:
 - `workflow-auditor`: before reporting as ready any pull request that touches
   `templates/.github/workflows/` or `templates/scripts/`. Give it the
   directory.
-- `docs-drift-checker`: before any pull request that touches Markdown.
+- `docs-drift-checker`: before any pull request that touches Markdown. Give it
+  the whole repository as scope and ask for the cross-references.
 - `adr-scribe`: once the maintainer has made a decision about this repository
   that constrains future changes and has rejected alternatives.
 

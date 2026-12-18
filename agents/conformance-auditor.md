@@ -51,6 +51,9 @@ checked here":
 BR-01, BR-05, BR-07, GATE-01, REL-16, REL-17, CRED-01 to CRED-03, CRED-16,
 CRED-18, CRED-19, SIG-01, SIG-05 to SIG-07, DEP-12, MON-06, SET-01 to SET-08.
 
+CRED-15 is half yours: check the pins in the workflow files, and name the
+`sha_pinning_required` setting as not checked here.
+
 If the caller named areas, check only those and say so in the summary.
 
 For each requirement: run its **Check**, compare with **Expect**, and decide.

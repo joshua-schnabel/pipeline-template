@@ -19,8 +19,9 @@ Decision: [D-12](../principles.md#d-12--commits-are-signed-by-being-created-thro
 
 ### SIG-03 · MUST · No signing key in the pipeline
 
-- **Check:** `grep -rnE "gpg --|signingkey|GPG_[A-Z]|ssh-keygen" $W/ scripts/` and the
-  secret names from `CRED-02`.
+- **Check:** `grep -rnE "gpg --|signingkey|GPG_[A-Z]|ssh-keygen" $W/ scripts/`, and
+  `grep -rhoE "secrets\.[A-Z_]+" $W/ | sort -u` for the secrets the workflows
+  read.
 - **Expect:** nothing; no secret holds a key registered on a person's account.
 - **Why:** such a key makes the pipeline act as that person.
 

@@ -449,7 +449,7 @@ jobs:
           images: ${{ vars.DOCKERHUB_USERNAME }}/__IMAGE_NAME__
           labels: |
             org.opencontainers.image.title=__PROJECT_TITLE__
-            org.opencontainers.image.description=Lightweight infrastructure probe monitor
+            org.opencontainers.image.description=__IMAGE_DESCRIPTION__
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -555,7 +555,7 @@ jobs:
       # .trivyignore.yaml is read HERE and not by the full scan above, so a
       # suppressed finding still reaches the Security tab. Every entry in it
       # carries an expiry date and a reason the vulnerable code cannot be
-      # reached in huginn's deployment — see the file.
+      # reached in this project's deployment — see the file.
       #
       # The gate mode is supply-chain's (see there): into `dev`, only what this
       # image adds over the one it replaces blocks. A fixable CVE in the
@@ -993,7 +993,7 @@ jobs:
             # nowhere else now, so a version tag is written exactly once.
           labels: |
             org.opencontainers.image.title=__PROJECT_TITLE__
-            org.opencontainers.image.description=Lightweight infrastructure probe monitor
+            org.opencontainers.image.description=__IMAGE_DESCRIPTION__
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -1133,8 +1133,8 @@ jobs:
   # created — "built by ci.yml at this commit, in this repository" — and stores
   # it with the repository's attestations. Anyone can check a pulled image:
   #
-  #   gh attestation verify oci://docker.io/<user>/huginn:<version> \
-  #     --repo joshua-schnabel/huginn.io
+  #   gh attestation verify oci://docker.io/<user>/<image>:<version> \
+  #     --repo <owner>/<repo>
   #
   # An image pushed around the pipeline has no such statement. ghcr carries the
   # same digest (skopeo copies byte for byte), so the one attestation covers it.

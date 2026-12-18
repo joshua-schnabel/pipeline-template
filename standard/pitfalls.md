@@ -31,7 +31,7 @@ integration branch only if it checks it out by name. → `MON-06`
 
 **PIT-06 — Schedules are disabled after 60 days without repository activity** in
 a public repository — exactly the quiet spell the scheduled scans are for.
-→ `MON-03`
+→ `MON-06`, `MON-03`
 
 **PIT-07 — A failed scheduled run notifies whoever last edited its cron line,**
 not the repository's watchers. → `MON-03`
@@ -118,8 +118,10 @@ version's dots open a character class. Compare prefixes with `substr()`.
 **PIT-28 — Git Bash rewrites `ref:path` arguments.** On Windows, prefix
 `git show <ref>:<path>` with `MSYS_NO_PATHCONV=1`.
 
-**PIT-29 — `date -d` is not portable.** Compare ISO dates as integers with the
-dashes removed.
+**PIT-29 — `date -d` is not portable.** It is GNU. A workflow step may use it —
+the runners are Linux — but a comparison of ISO dates is simpler as integers
+with the dashes removed, and a script meant to run on a workstation says that
+it needs GNU date.
 
 **PIT-30 — Process arguments are world-readable on a runner.** → `CRED-11`
 

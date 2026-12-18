@@ -28,7 +28,7 @@ measure daily.
 
 - **Check:** `grep -nE "cron|issues: write|watchdog.sh" $W/watchdog.yml` and
   the header comment of `scripts/watchdog.sh`.
-- **Expect:** daily, after the other scheduled workflows. One issue labelled
+- **Expect:** daily, after the daily scans. One issue labelled
   `watchdog`, assigned to the repository owner: created at the first problem,
   edited in place, commented on when a new problem appears, closed with
   "All clear". It reports at least:
@@ -87,4 +87,5 @@ measure daily.
 
 - **Check:** `grep -n "dry-run" scripts/watchdog.sh`
 - **Expect:** `--dry-run` prints the issue body and changes nothing.
-- **Why:** it makes the script testable from a workstation.
+- **Why:** it makes the script testable from a workstation that has GNU
+  `date`.

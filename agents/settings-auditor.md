@@ -41,14 +41,13 @@ written. These are the ones that read settings:
 | BR-01, BR-05, BR-07 | `01-branch-model.md` |
 | GATE-01 | `02-gates.md` |
 | REL-16, REL-17 | `05-release.md` |
-| CRED-01 to CRED-04, CRED-15 (setting half), CRED-16, CRED-18, CRED-19 | `06-credentials.md` |
+| CRED-01 to CRED-03, CRED-15 (the `sha_pinning_required` half), CRED-16, CRED-18, CRED-19 | `06-credentials.md` |
 | SIG-01, SIG-05 to SIG-07 | `07-integrity.md` |
 | DEP-12 | `08-dependencies.md` |
 | MON-06 | `09-monitoring.md` |
 | SET-01 to SET-08 | `11-settings.md` |
 
-For CRED-04 and CRED-16, read the workflows from `origin/dev`, not from the
-work tree. SIG-05 and SIG-06 need a released version: take the newest `v*`
+For CRED-16, read the workflows from `origin/dev`, not from the work tree. SIG-05 and SIG-06 need a released version: take the newest `v*`
 tag, and report `N/A` if the project has not released yet.
 
 ## Rules

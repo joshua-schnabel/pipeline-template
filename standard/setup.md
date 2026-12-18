@@ -100,8 +100,10 @@ secret.
 
 ## 4. After the gates have reported once
 
-Merge the workflows first. When `Source gate`, `Image gate` and `Security gate`
-have each reported on the default branch, add the two branch rulesets —
+The three gates must have **reported once** before they are required — the
+pull request that adds the workflows is enough, and at that point nothing
+requires them yet, so it can be merged. When `Source gate`, `Image gate` and
+`Security gate` have each reported, add the two branch rulesets —
 Settings → Rules → Rulesets → New ruleset → Import a ruleset, with
 [`templates/rulesets/dev.json`](../templates/rulesets/dev.json) and
 [`main.json`](../templates/rulesets/main.json), or:

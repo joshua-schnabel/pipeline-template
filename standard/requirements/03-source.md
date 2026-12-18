@@ -16,8 +16,8 @@ Everything that judges the tree before an image exists. All of it sits behind
 ### SRC-02 · MUST · Tests run with `--locked`, on stable and beta
 
 - **Check:** `grep -nE "cargo test|rust: \[" $W/ci.yml`
-- **Expect:** a matrix of `stable` and `beta`; every cargo invocation in the
-  pipeline that resolves dependencies passes `--locked`.
+- **Expect:** a matrix of `stable` and `beta`; the test command and the MSRV
+  check (`SRC-04`) pass `--locked`.
 - **Why:** without `--locked` CI tests a dependency set nobody committed.
 
 ### SRC-03 · MUST · `cargo deny` checks advisories, bans, licences and sources
@@ -39,8 +39,9 @@ Everything that judges the tree before an image exists. All of it sits behind
 ### SRC-05 · MUST · Coverage has an enforced floor
 
 - **Check:** `grep -n "fail-under-lines" $W/ci.yml .cargo/config.toml`
-- **Expect:** `cargo llvm-cov` with `--fail-under-lines <n>`, directly or
-  through an alias. The number lives there and nowhere in prose.
+- **Expect:** `cargo llvm-cov` with `--fail-under-lines <n>` in the workflow,
+  and the same number in the local alias. Documents name the flag, not the
+  number.
 - **Why:** a coverage figure that is only reported goes down.
 
 ### SRC-06 · SHOULD · Coverage depends on `check`, not on `test`
