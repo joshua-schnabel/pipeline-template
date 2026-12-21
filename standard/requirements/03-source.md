@@ -15,7 +15,7 @@ Everything that judges the tree before an image exists. All of it sits behind
 
 ### SRC-02 · MUST · Tests run with `--locked`, on stable and beta
 
-- **Check:** `grep -nE "cargo test|rust: \[" $W/ci.yml`
+- **Check:** `grep -nE "cargo (test|check)|rust: \[" $W/ci.yml`
 - **Expect:** a matrix of `stable` and `beta`; the test command and the MSRV
   check (`SRC-04`) pass `--locked`.
 - **Why:** without `--locked` CI tests a dependency set nobody committed.

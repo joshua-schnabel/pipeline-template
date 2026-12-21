@@ -54,6 +54,11 @@ were:
 - `__IMAGE_NAME__` matches `^[a-z0-9]+([._-][a-z0-9]+)*$` — no `/`, no
   uppercase. It ends up in registry references, in a file name and inside
   double-quoted shell strings.
+- `__RELEASE_APP_SLUG__` is the app's slug as GitHub shows it,
+  `^[a-z0-9-]+$`, not its display name. It sits inside a double-quoted shell
+  string.
+- `__PROJECT_TITLE__` and `__IMAGE_DESCRIPTION__` are one line each, without
+  `${{`. They end up in a YAML block of image labels, never in a shell.
 - `__CRATE_PREFIX__` is used as a regular expression prefix:
   `^<prefix>(-[a-z]+)?` followed by a tab. It must match the workspace's own
   crates and no third-party crate; a prefix such as `tokio` would hide
@@ -70,9 +75,11 @@ Some comments point into the origin project's documents. Read them as follows:
 
 | A comment says | Here it is |
 |---|---|
-| `AGENTS.md §6`, on the recursion guard or on gawk | [`standard/pitfalls.md`](../standard/pitfalls.md), PIT-01 and PIT-27 |
+| `AGENTS.md §6` or "section 6", on the recursion guard or on gawk | [`standard/pitfalls.md`](../standard/pitfalls.md), PIT-01 and PIT-27 |
 | `AGENTS.md §7`, on version numbers in prose | requirement `DOC-07` |
 | `docs/ci-cd.md`, "Where the secrets live" or "What can reach a credential" | [`standard/requirements/06-credentials.md`](../standard/requirements/06-credentials.md); your own pipeline document should carry the same sections |
+| `docs/ci-cd.md` without a section, or "repository settings" | your own pipeline document; the requirements in [`standard/requirements/`](../standard/requirements/) say what it covers |
+| `docs/releasing.md` | your release runbook; [`standard/requirements/05-release.md`](../standard/requirements/05-release.md) is the flow it describes |
 | `docs/versioning.md` | your project's versioning policy, if it has one |
 
 Comments that name the origin project or one of its issues (`huginn.io#51`) are
@@ -100,14 +107,19 @@ name here; all are argued in [`standard/principles.md`](../standard/principles.m
 (Settings → Rules → Rulesets → New ruleset → Import a ruleset). They are for
 the maintainer: an agent does not change repository settings.
 
+- Every parameter is as GitHub's API returns it for the origin project's
+  live rulesets, including those that look like defaults
+  (`require_extra_approval_for_unattributed_changes`, an empty
+  `required_reviewers`). Leaving one out lets the import pick a default the
+  origin project does not have.
 - `integration_id` 15368 is GitHub Actions, the same number in every
   repository. It pins each required check to the app that must report it.
 - `release-tags.json` carries `"actor_id": 0`. Replace it with the release
   app's numeric id, or add the app to the bypass list in the UI after
   importing.
 - Import the two branch rulesets only **after** the three gate jobs have
-  reported once — on the pull request that adds the workflows is enough. A required check that has never reported
-  blocks every pull request. [`standard/setup.md`](../standard/setup.md) has
+  reported once; the pull request that adds the workflows is enough. A
+  required check that has never reported blocks every pull request. [`standard/setup.md`](../standard/setup.md) has
   the order.
 
 ## Keeping a project in step

@@ -8,9 +8,11 @@
 # directory and nothing else (dependabot-core,
 # github_actions/lib/dependabot/github_actions/file_fetcher.rb, workflow_files).
 #
-# The cooldown is longer than the projects' own: by the time a bump reaches
-# the templates, the projects' Dependabot has proposed the same one on their
-# `dev`, so it has run through their gates first (docs/adr/0002).
+# The cooldown is longer than one monthly interval. The projects run the same
+# monthly schedule with a short cooldown, so any version proposed here was
+# already offered to them at least one run earlier (docs/adr/0002). Offered,
+# not merged: nothing here is auto-merged, and the maintainer merges a bump
+# once the same pin is on the origin project's `dev`.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -21,7 +23,7 @@ updates:
       prefix: chore
       include: scope
     cooldown:
-      default-days: 14
+      default-days: 35
     groups:
       template-actions:
         patterns: ["*"]

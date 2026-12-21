@@ -120,8 +120,8 @@ version's dots open a character class. Compare prefixes with `substr()`.
 
 **PIT-29 — `date -d` is not portable.** It is GNU. A workflow step may use it —
 the runners are Linux — but a comparison of ISO dates is simpler as integers
-with the dashes removed, and a script meant to run on a workstation says that
-it needs GNU date.
+with the dashes removed. The watchdog script uses it, so its dry run
+(`MON-09`) needs GNU `date`: Linux or Git Bash, not macOS.
 
 **PIT-30 — Process arguments are world-readable on a runner.** → `CRED-11`
 

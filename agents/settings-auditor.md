@@ -47,8 +47,8 @@ written. These are the ones that read settings:
 | MON-06 | `09-monitoring.md` |
 | SET-01 to SET-08 | `11-settings.md` |
 
-For CRED-16, read the workflows from `origin/dev`, not from the work tree. SIG-05 and SIG-06 need a released version: take the newest `v*`
-tag, and report `N/A` if the project has not released yet.
+For CRED-16, read the workflows from `origin/dev`, not from the work tree.
+SIG-05 and SIG-06 need a released version: take the newest `v*` tag, and report `N/A` if the project has not released yet.
 
 ## Rules
 

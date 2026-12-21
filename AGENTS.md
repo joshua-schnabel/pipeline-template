@@ -68,13 +68,14 @@ replaced by placeholders ([`templates/README.md`](templates/README.md)).
 
 - **A fix is made in a project first**, where the gates can run it, and
   copied here once it is on that project's `main`. A template that was never
-  run is a guess.
+  run is a guess. The one exception is the action pins, which Dependabot
+  moves here directly ([ADR 0002](docs/adr/0002-templates-are-copies.md)).
 - **Keep the comments.** They record the incident behind each rule.
 - **After changing a template:** `actionlint` over
   `templates/.github/workflows/`, `shellcheck --severity=warning
   templates/scripts/*.sh`, and `grep -rnE "huginn|muninn" templates/` — what
   that prints must be a record of an incident in a comment, or sit inside a
-  block marked `# TEMPLATE:`. Nothing else.
+  job or block whose header comment carries `# TEMPLATE:`. Nothing else.
 - **A new third-party action** is a decision for the maintainer: it needs an
   entry in every project's allowed list.
 
@@ -124,6 +125,9 @@ checks itself. Use them without asking in these cases:
   directory.
 - `docs-drift-checker`: before any pull request that touches Markdown. Give it
   the whole repository as scope and ask for the cross-references.
+- `dependabot-reviewer`: for every Dependabot pull request here. Nothing is
+  auto-merged in this repository; the maintainer merges, with its verdict in
+  hand. A bump of a third-party action changes what every adopter copies.
 - `adr-scribe`: once the maintainer has made a decision about this repository
   that constrains future changes and has rejected alternatives.
 
