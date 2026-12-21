@@ -31,7 +31,11 @@ file equality.
   copy to `templates/` once it has run on that project's `main`, audit the
   other project, port the difference.
 - **Templates lag the origin project.** They are refreshed deliberately, and
-  each refresh says which commit it was taken from.
+  each refresh says which commit it was taken from. The one exception is the
+  action pins: Dependabot moves them monthly, with a cooldown long enough that
+  the projects' own Dependabot has proposed the same bump on their `dev`
+  first. A copy taken from a project should not start with pins the project
+  has already left behind.
 
 ### Rejected
 

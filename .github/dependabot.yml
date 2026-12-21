@@ -1,0 +1,27 @@
+# Keeps the action pins in templates/ current, so a project that copies the
+# templates does not start out of date. Nothing else here has dependencies:
+# the repository has no workflows of its own, and the container images that
+# the templates run with `docker run` are outside Dependabot's reach.
+#
+# `directory` points at the workflows folder itself. For any directory other
+# than "/", Dependabot's github-actions fetcher scans the YAML files in that
+# directory and nothing else (dependabot-core,
+# github_actions/lib/dependabot/github_actions/file_fetcher.rb, workflow_files).
+#
+# The cooldown is longer than the projects' own: by the time a bump reaches
+# the templates, the projects' Dependabot has proposed the same one on their
+# `dev`, so it has run through their gates first (docs/adr/0002).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/templates/.github/workflows"
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+      include: scope
+    cooldown:
+      default-days: 14
+    groups:
+      template-actions:
+        patterns: ["*"]

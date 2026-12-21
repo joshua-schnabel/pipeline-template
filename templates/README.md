@@ -6,7 +6,10 @@ project's names replaced by placeholders. Nothing here runs in this repository:
 GitHub only executes workflows under a repository's root `.github/workflows/`.
 
 Taken from the origin project's `dev` at commit `e7db05e` (2026-12-18). A
-refresh replaces that line with the new commit.
+refresh replaces that line with the new commit. The action pins move in
+between: Dependabot proposes their updates once a month
+([`.github/dependabot.yml`](../.github/dependabot.yml)), so a pin may be newer
+than that commit.
 
 The order in which to bring them in — and what has to exist before each one can
 work — is [`standard/build.md`](../standard/build.md). Copying everything at

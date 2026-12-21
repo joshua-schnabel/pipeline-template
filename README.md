@@ -29,6 +29,7 @@ that has never seen either project.
 | [`skills/`](skills/) | Procedures: build the pipeline, audit it, watch a release. |
 | [`docs/adr/`](docs/adr/) | Decisions about this repository itself. |
 | `.claude-plugin/` | The manifests that make the repository installable as a Claude Code plugin. |
+| `.github/` | Dependabot's configuration, which keeps the action pins in `templates/` current. No workflows: nothing here runs. |
 
 ## The standard in one paragraph
 
