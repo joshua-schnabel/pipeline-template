@@ -1,0 +1,12 @@
+{
+  "name": "pipeline-template",
+  "description": "The pipeline standard shared by huginn.io and muninn.io.",
+  "owner": { "name": "joshua-schnabel" },
+  "plugins": [
+    {
+      "name": "pipeline",
+      "source": "./",
+      "description": "Specification, agents and skills of the pipeline standard."
+    }
+  ]
+}

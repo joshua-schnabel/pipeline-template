@@ -1,0 +1,7 @@
+{
+  "name": "pipeline",
+  "description": "The pipeline standard for self-maintaining Rust projects: the specification, the agents that audit and verify against it, and the skills that build, audit and watch a release.",
+  "author": { "name": "joshua-schnabel" },
+  "homepage": "https://github.com/joshua-schnabel/pipeline-template",
+  "repository": "https://github.com/joshua-schnabel/pipeline-template"
+}

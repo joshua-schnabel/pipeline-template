@@ -1,0 +1,2 @@
+# Local agent state — never part of the standard.
+.claude/settings.local.json

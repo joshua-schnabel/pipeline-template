@@ -1,0 +1,127 @@
+# Building the pipeline
+
+How to bring a project from "no pipeline" to conforming, in an order in which
+every step can be verified before the next one depends on it. Steps marked
+**maintainer** are in [`setup.md`](setup.md); an agent stops there and hands
+over a list.
+
+All work lands as pull requests into `dev` from a `feature/`, `chore/` or
+`docs/` branch. Nothing is pushed to a protected branch.
+
+## 0. What the project must already have
+
+The templates assume these; without one, record a deviation in the profile or
+create it first.
+
+| Needed | Used by |
+|---|---|
+| A Cargo workspace; `[workspace.package]` with `version` and `rust-version`; path dependencies without `version =` | version gate, MSRV, version stamp |
+| `Cargo.lock` committed | every `--locked` job |
+| A `Dockerfile` whose `FROM` lines carry tag and digest | build, Dependabot, automatic release |
+| `docker-compose.integration.yml` that can run with `--no-build`, and `scripts/integration-test.sh` | integration job |
+| `CHANGELOG.md` in Keep-a-Changelog shape: `## [Unreleased]` on top, compare links at the bottom | version gate, release, housekeeping |
+| `.cargo/config.toml` with aliases for the gate commands | local runs, documentation |
+| `main` as default branch and `dev` beside it | everything |
+
+## 1. Profile and agent rules
+
+1. Copy `templates/pipeline-profile.yml` to `.github/pipeline-profile.yml` and
+   fill in every value ([`profile.md`](profile.md)).
+2. Merge `templates/.claude/settings.json` into `.claude/settings.json`. Keep
+   the `deny` block whole.
+3. Add the five hard rules to `AGENTS.md` (`DOC-03`).
+4. Copy `templates/.gitattributes`.
+
+*Verify:* `DOC-01`, `DOC-03`, `DOC-04`.
+
+## 2. The gates, without publishing
+
+1. Copy `ci.yml` and `security.yml`, `deny.toml`, `.trivyignore.yaml`, and the
+   scripts they call: `changelog-version.sh`, `deny-new-advisories.sh`,
+   `trivy-new-findings.sh`.
+2. Replace the placeholders ([`templates/README.md`](../templates/README.md)).
+3. Rewrite the `integration` job's service setup for the project. Keep its
+   shape (`IMG-06`).
+4. Adjust `deny.toml`: licences the tree actually uses, crates the project
+   bans.
+5. Run locally: the gate commands, `shellcheck --severity=warning scripts/*.sh`,
+   `actionlint`, `cargo deny check`.
+
+On a pull request the `push`, `publish`, `attest` and `tag` jobs skip, so
+nothing needs a secret yet. In compare mode the image scan looks for a
+published `:dev` image; until one exists, every finding counts as new
+(`GATE-07`).
+
+*Verify:* the pull request shows `Source gate`, `Image gate` and
+`Security gate`. `GATE-02` to `GATE-13`, `SRC-*`, `IMG-*`.
+
+## 3. **Maintainer:** settings, apps, environments
+
+[`setup.md`](setup.md) steps 1 to 3. Then merge step 2's pull request.
+
+## 4. First publication of `:dev`
+
+The merge into `dev` runs the release stage for the first time: `push`,
+`publish`, `attest`.
+
+*Verify:* both registries serve `:dev`; `gh attestation verify` passes for it.
+**Maintainer:** [`setup.md`](setup.md) step 4 (branch rulesets) and step 5
+(package visibility).
+
+## 5. Dependency updates
+
+1. Copy `dependabot.yml`, `dependabot-auto-merge.yml`, `dev-catchup.yml`,
+   `auto-pr.yml`.
+2. Remove ecosystems the project does not have.
+
+*Verify:* `BR-02` to `BR-04`, `BR-08`, `DEP-01` to `DEP-07`.
+
+## 6. Release
+
+1. Copy `release.yml`, `release-dispatch.yml` and `set-workspace-version.sh`,
+   `reopen-changelog.sh`, `push-signed.sh`, `test-report.sh`,
+   `auto-release-check.sh`.
+2. Replace the placeholders.
+3. Write the release runbook the profile names.
+
+Then the first release, started by the **maintainer**: Actions → *Release
+(dispatch)* → run on `main` with a bump. The pull request it opens merges by
+itself; `ci.yml` on `main` publishes and tags; `release.yml` creates the
+Release and the housekeeping pull request.
+
+*Verify:* the checks of `REL-*` and `SIG-04` to `SIG-06`, or the
+`release-verifier` agent. **Maintainer:** [`setup.md`](setup.md) step 6 (tag
+ruleset).
+
+## 7. Unattended operation
+
+1. Copy `lockfile-maintenance.yml`, `advisories.yml`, `image-scan.yml`,
+   `watchdog.yml` and `watchdog.sh`.
+2. Release once more. Schedules run the default branch's copy, so these
+   workflows do nothing until a release contains them.
+
+*Verify:* `MON-*`, `AUTO-*`, `DEP-08` to `DEP-11`. Start each scheduled
+workflow once by hand on `main` and read its run.
+
+## 8. Documentation
+
+Write the two remaining documents the profile names — the pipeline's shape and
+setup, and every workflow explained — from the project's actual files.
+*Verify:* `DOC-02`, `DOC-07`.
+
+## 9. Audit
+
+Run the full audit ([`audit.md`](audit.md)) and record the standard's commit
+under `standard:` in the profile.
+
+## What not to do
+
+- **Do not copy everything and push.** Scheduled jobs then fail for want of
+  environments, and required checks that never reported block the repository.
+- **Do not rename the three gates.**
+- **Do not "simplify" a template** before reading [`pitfalls.md`](pitfalls.md).
+  The odd-looking parts are the ones that were learned.
+- **Do not add a secret at repository level** to get a job running. A job that
+  cannot read its secret is missing `environment:` or running on a ref the
+  environment does not admit.
+- **Do not work around a maintainer step.** List it and stop.

@@ -1,0 +1,29 @@
+# Suppressions for the blocking Trivy scan in .github/workflows/ci.yml.
+#
+# Meant to stay close to empty. The rules were written down before the first
+# entry was needed, because a suppression argued for after the fact tends to be
+# argued for loosely.
+#
+# Rules for this file, so it does not quietly become the place findings go to
+# die:
+#
+#   1. Only the BLOCKING scan reads it. The full scan still reports everything
+#      to the Security tab, so nothing here disappears from view.
+#   2. Every entry carries `expired_at`. When the date passes the finding blocks
+#      again — a suppression with no expiry is a decision nobody revisits.
+#   3. Every entry states why the vulnerable code cannot be reached in this
+#      project's deployment, not merely that it is inconvenient. "Not fixed
+#      upstream yet" alone is not a reason to ship it silently.
+#
+# Recheck at each expiry: `trivy image --input image.tar`, and delete the entry
+# the moment upstream ships a fix.
+#
+# Shape of an entry — the comment above it carries the dated reachability
+# argument, the statement its one-paragraph summary:
+#
+#   - id: CVE-YYYY-NNNNN
+#     statement: >-
+#       <package> in the base image; <why it cannot be reached here>.
+#     expired_at: YYYY-MM-DD
+
+vulnerabilities: []

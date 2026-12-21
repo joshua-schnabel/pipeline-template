@@ -1,0 +1,149 @@
+# Pitfalls
+
+Platform and tool behaviour that contradicts a plausible assumption. Each cost
+real investigation in the origin project. Read this before changing a workflow;
+most "simplifications" of the templates undo one of these.
+
+## GitHub Actions
+
+**PIT-01 — `GITHUB_TOKEN` starts nothing.** An event created with the built-in
+token starts no workflow, except `workflow_dispatch` and `repository_dispatch`.
+A tag pushed with it starts no release. A pull request opened with it runs no
+checks. An auto-merge *enabled* with it is carried out in its name, so the
+resulting push starts nothing either. → `CRED-17`, `DEP-06`
+
+**PIT-02 — A skipped required check counts as satisfied.** A gate without
+`if: always()` is skipped when a dependency fails, and the pull request becomes
+mergeable. → `GATE-02`
+
+**PIT-03 — A required check that never reports blocks forever.** Rename a gate,
+or require a name before any run produced it, and every pull request waits
+indefinitely. Renaming takes three moves: land the new name so it reports, add
+it beside the old one, remove the old. → `GATE-03`, [`setup.md`](setup.md)
+
+**PIT-04 — The ruleset's check picker offers names that no longer exist.** It
+lists what was seen recently, not what the workflows produce today, and marks
+nothing. A job called "Version gate" is not one of the three gates.
+
+**PIT-05 — Scheduled workflows run the default branch's copy.** A new schedule,
+or a change to one, does nothing until it has been released. A job sees the
+integration branch only if it checks it out by name. → `MON-06`
+
+**PIT-06 — Schedules are disabled after 60 days without repository activity** in
+a public repository — exactly the quiet spell the scheduled scans are for.
+→ `MON-06`, `MON-03`
+
+**PIT-07 — A failed scheduled run notifies whoever last edited its cron line,**
+not the repository's watchers. → `MON-03`
+
+**PIT-08 — `github.ref` in a `workflow_run` workflow is the default branch.**
+Every branch condition there silently reads false.
+→ [D-02](principles.md#d-02--publishing-is-a-job-in-the-ci-workflow)
+
+**PIT-09 — An `if:` without a status function keeps the implicit `success()`.**
+Narrowing a job to push events does not loosen its `needs`. Adding `always()`
+does — which is why only the gates carry it.
+
+**PIT-10 — A pull request opened by a bot account parks its runs.** Runs for a
+pull request authored by `github-actions` wait on `action_required`. The cause
+is the author, not the token used inside the workflow. Open pull requests as an
+app or as a person.
+
+**PIT-11 — Dependabot runs get no secrets.** A workflow triggered by a Dependabot
+pull request receives neither Actions secrets nor environment secrets, and a
+read-only token unless the workflow grants more. → `CRED-01`, `DEP-06`
+
+**PIT-12 — A failed run cannot be rerun after 30 days.** Whatever a release job
+left undone then has to be done by hand. → `REL-18`
+
+**PIT-13 — The first branch pushed to an empty repository becomes its default.**
+Create the default branch first.
+
+**PIT-14 — A composite action's inner actions need an allow-list entry of their
+own.** `trivy-action` calls `setup-trivy`, which appears in no workflow.
+Without the entry the job fails at "Set up job". → `CRED-16`
+
+## Dependabot
+
+**PIT-15 — Security updates ignore `target-branch`.** They always open against
+the default branch, and no setting changes that. → `DEP-05`
+
+**PIT-16 — `fetch-metadata` leaves `ghsa-id` empty** unless it is given
+`alert-lookup: true` and a token that can read Dependabot alerts, which
+`GITHUB_TOKEN` cannot. A step conditioned on it never runs. → `DEP-05`
+
+**PIT-17 — `fetch-metadata` misreads a `FROM` with tag and digest.** It reports
+no update type, or a major. → `DEP-04`
+
+**PIT-18 — Dependabot does not update `container:` or `docker run` references.**
+→ `IMG-09`
+
+**PIT-19 — Dependabot's cargo updater can write an inconsistent lockfile** when
+transitive crates are in scope. Cargo itself resolves the graph as one.
+→ `DEP-07`
+
+**PIT-20 — Dependabot's advisory source is not RustSec.** Advisories missing
+from the GitHub Advisory Database produce no security update. → `DEP-08`,
+`MON-01`
+
+## Rust and Cargo
+
+**PIT-21 — `rust-version` does not steer resolution** under edition 2021 and
+resolver 2. A dependency that needs a newer compiler leaves every job green
+except one that builds on the floor. → `SRC-04`, `DEP-08`
+
+**PIT-22 — A `version =` on a path dependency is a second copy of the workspace
+version.** Stamping a release breaks resolution. → `SRC-08`
+
+**PIT-23 — Bumping the manifest without the lockfile fails every `--locked`
+job** before a test runs. → `SRC-08`
+
+**PIT-24 — A `deny.toml` that fails to load looks like a gate that passed
+nothing.** Run it locally after editing: a configuration error and a clean scan
+read very differently. → `SRC-03`
+
+**PIT-25 — cargo-deny has no expiry on an ignore entry.** The date in the reason
+is decoration unless a step enforces it. → `SRC-09`
+
+**PIT-26 — Fetching the advisory database can time out.** The clone of the
+RustSec database failed after five minutes on 2026-12-18 and took the release
+stage with it. It is infrastructure: rerun the failed jobs. → `SRC-12`
+
+## Shell and tools
+
+**PIT-27 — `gawk` mis-compiles a dynamic regex containing `\[` and `\]`.** A
+version's dots open a character class. Compare prefixes with `substr()`.
+→ `REL-15`
+
+**PIT-28 — Git Bash rewrites `ref:path` arguments.** On Windows, prefix
+`git show <ref>:<path>` with `MSYS_NO_PATHCONV=1`.
+
+**PIT-29 — `date -d` is not portable.** It is GNU. A workflow step may use it —
+the runners are Linux — but a comparison of ISO dates is simpler as integers
+with the dashes removed. The watchdog script uses it, so its dry run
+(`MON-09`) needs GNU `date`: Linux or Git Bash, not macOS.
+
+**PIT-30 — Process arguments are world-readable on a runner.** → `CRED-11`
+
+**PIT-31 — A log line starting with `::` is a workflow command.** Third-party
+text belongs in the summary file, not the log. → `MON-08`
+
+## Releases and registries
+
+**PIT-32 — With immutable releases, an upload after publishing is refused.**
+→ `REL-10`
+
+**PIT-33 — A clean merge of the release branch is not a correct changelog.** Git
+attaches entries merged during the release to the renamed heading, without a
+conflict. → `REL-12`
+
+**PIT-34 — Code scanning ignores SARIF's `suppressions` property.** → `SRC-11`
+
+**PIT-35 — A new ghcr package is private.** → `SET-06`
+
+**PIT-36 — A registry tag is mutable.** Whoever holds the registry token can
+repoint `:x.y.z`. The tag's recorded digest and the attestation are what detect
+it. → `REL-08`, `SIG-05`
+
+**PIT-37 — A key stored in two environments is rotated in two places.** The
+release app's key sits in `release` and in `release-tag`.
