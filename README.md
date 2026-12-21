@@ -58,11 +58,11 @@ Most of it does not depend on the language. The parts that do:
 
 | Rust-bound | Requirements | Templates |
 |---|---|---|
-| The source gate: format, lints, tests on stable and beta, MSRV, coverage, `cargo deny` | `GATE-10`, `SRC-01` to `SRC-06`, `SRC-09`, `SRC-12`, `SRC-13` | `ci.yml` (source stage), `deny.toml`, `deny-new-advisories.sh` |
+| The source gate: format, lints, tests on stable and beta, MSRV, coverage, `cargo deny` | `GATE-10`, `SRC-01` to `SRC-06`, `SRC-09`, `SRC-12`, `SRC-13`, `DOC-09` (the `.cargo/config.toml` aliases) | `ci.yml` (source stage), `deny.toml`, `deny-new-advisories.sh` |
 | The version stamp, into `Cargo.toml` and `Cargo.lock` | `SRC-07`, `SRC-08` | `set-workspace-version.sh` |
-| Lockfile maintenance: the weekly `cargo update` held to the MSRV | `DEP-07` to `DEP-11` | `lockfile-maintenance.yml` |
+| Dependency updates for crates: Dependabot's `cargo` ecosystem, and the weekly `cargo update` held to the MSRV | the `cargo` part of `DEP-01`, `DEP-07` to `DEP-11` | `dependabot.yml` (its `cargo` block), `lockfile-maintenance.yml` |
 | The daily RustSec advisory check | `MON-01` | `advisories.yml` |
-| What counts as "only dependencies moved" (`Cargo.lock`, `FROM` lines) | `AUTO-03` | `auto-release-check.sh` |
+| The automatic release: what counts as "only dependencies moved" (`Cargo.lock`, `FROM` lines), and the crates its changelog entry lists | `AUTO-03`, `AUTO-05` | `auto-release-check.sh` |
 
 The rest — branch model, gates and their modes, the image path, the release
 flow, credentials and environments, signing, Dependabot, the watchdog and the
