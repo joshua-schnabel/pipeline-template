@@ -47,6 +47,30 @@ what nobody touched, and one issue reports whatever needs a person.
 The full list is well over a hundred numbered requirements, each with a check
 command and an expected result: [`standard/README.md`](standard/README.md).
 
+## Scope
+
+The standard is written for, and checked against, one kind of project: a
+**Rust** Cargo workspace on **GitHub**, released as a multi-arch **container
+image** to Docker Hub and ghcr. It has not been applied to anything else, and
+it does not claim to fit anything else.
+
+Most of it does not depend on the language. The parts that do:
+
+| Rust-bound | Requirements | Templates |
+|---|---|---|
+| The source gate: format, lints, tests on stable and beta, MSRV, coverage, `cargo deny` | `GATE-10`, `SRC-01` to `SRC-06`, `SRC-09`, `SRC-12`, `SRC-13` | `ci.yml` (source stage), `deny.toml`, `deny-new-advisories.sh` |
+| The version stamp, into `Cargo.toml` and `Cargo.lock` | `SRC-07`, `SRC-08` | `set-workspace-version.sh` |
+| Lockfile maintenance: the weekly `cargo update` held to the MSRV | `DEP-07` to `DEP-11` | `lockfile-maintenance.yml` |
+| The daily RustSec advisory check | `MON-01` | `advisories.yml` |
+| What counts as "only dependencies moved" (`Cargo.lock`, `FROM` lines) | `AUTO-03` | `auto-release-check.sh` |
+
+The rest — branch model, gates and their modes, the image path, the release
+flow, credentials and environments, signing, Dependabot, the watchdog and the
+image scan — names no language. A project in another language would keep that
+part and replace the rows above with its own toolchain's equivalents, keeping
+each requirement's intent. Until someone has done that against a real project,
+the standard has nothing to say about how.
+
 ## Using it
 
 ### With any agent

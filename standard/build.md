@@ -23,6 +23,28 @@ create it first.
 | `.cargo/config.toml` with aliases for the gate commands | local runs, documentation |
 | `main` as default branch and `dev` beside it | everything |
 
+## Versions in the templates
+
+The templates are a snapshot ([`templates/README.md`](../templates/README.md)
+says of which commit). Their versions are not a recommendation, and none is
+"the standard's version". What moves them once the files are in the project:
+
+| Pin | Moved by |
+|---|---|
+| Actions (`uses: …@<sha> # vX`) | the project's Dependabot, `github-actions` ecosystem — nothing to do |
+| Base images in the project's `Dockerfile` | the project's Dependabot, `docker` ecosystem — nothing to do |
+| The Rust toolchain (`toolchain: stable`, the beta leg, the MSRV read from the manifest) | nothing: each run takes the current one |
+| `cargo install cargo-deny --locked`, without a version | nothing: it floats on purpose (`SRC-13`) |
+| `cargo install cargo-llvm-cov --version …` in `ci.yml` and `release.yml` | **by hand** |
+| The `rhysd/actionlint` image in `security.yml` | **by hand** (`IMG-09`) |
+| The `semgrep/semgrep` image in `security.yml` | **by hand** (`IMG-09`); its comment says which tag to take |
+| `shellcheck` in `security.yml` | nothing: it is the runner's, and changes when the runner image does |
+
+Dependabot cannot see the hand-moved ones: it does not read `container:`,
+`docker run` or a `cargo install` line. When you copy the templates, bring
+those up to their current release in the same pull request, and keep tag and
+digest together. After that they stay where they are until someone moves them.
+
 ## 1. Profile and agent rules
 
 1. Copy `templates/pipeline-profile.yml` to `.github/pipeline-profile.yml` and
