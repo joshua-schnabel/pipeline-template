@@ -103,8 +103,4 @@ measure daily.
 - **Why:** the watchdog sees red runs only. A failed `cargo update` behind a
   `tee` once reported "nothing to propose", green, and a lockfile that stops
   moving says nothing (PIT-38). The opposite also happens: `| head -1` under
-  pipefail turns a normal run red at random (PIT-39). *The templates do
-  not meet this yet: `lockfile-maintenance.yml`'s `cargo update` step lacks
-  `shell: bash` (fixed in the origin project, not yet released), and
-  `scripts/auto-release-check.sh` takes the newest tag with `| head -1` under
-  pipefail.*
+  pipefail turns a normal run red at random (PIT-39).
