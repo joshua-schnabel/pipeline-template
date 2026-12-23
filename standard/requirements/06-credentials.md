@@ -130,9 +130,14 @@ Checks that list secrets show **names only**.
 
 - **Check:** `grep -rnE "password-stdin|REGISTRY_AUTH_FILE|--data @-|-K -" $W/ scripts/`
   and `grep -rnE -- "--(dest|src)-creds|-H ['\"]Authorization" $W/ scripts/ | grep -vE ":[0-9]+:\s*#"`
-- **Expect:** matches for the first. For the second, nothing in a workflow or
-  a script a workflow runs with a real credential; a test script that sends a
-  throwaway token to a local container is not a finding.
+  and `grep -rnE 'jq .*--arg[^|]*\$\{?[A-Z_]*(TOKEN|PASS|SECRET)' $W/ scripts/`
+- **Expect:** matches for the first. For the second and third, nothing in a
+  workflow or a script a workflow runs with a real credential; a test script
+  that sends a throwaway token to a local container is not a finding. `jq`
+  reads a credential from the environment (`env.TOKEN`), not from `--arg`
+  (`PIT-43`). A token a service returns is checked against its expected form
+  before it goes into a `curl -K -` configuration, where a quote or a line
+  break would add directives.
 - **Why:** `/proc/<pid>/cmdline` is readable by every process on the runner.
 
 ## Injection and triggers

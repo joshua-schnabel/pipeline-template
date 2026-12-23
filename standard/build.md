@@ -62,14 +62,14 @@ database tag is the one pin left to a human.
 1. Copy `ci.yml` and `security.yml`, `deny.toml`, `.trivyignore.yaml`,
    `.github/tool-pins.env`, and the scripts they call: `changelog-version.sh`,
    `deny-new-advisories.sh`, `cargo-deny-retry.sh`, `trivy-new-findings.sh`,
-   `tool-pins.sh`.
+   `tool-pins.sh`, `release-version.py` and its test, `test-release-version.py`.
 2. Replace the placeholders ([`templates/README.md`](../templates/README.md)).
 3. Rewrite the `integration` job's service setup for the project. Keep its
    shape (`IMG-06`).
 4. Adjust `deny.toml`: licences the tree actually uses, crates the project
    bans.
-5. Run locally: the gate commands, `shellcheck --severity=warning scripts/*.sh`,
-   `actionlint`, `cargo deny check`.
+5. Run locally: the gate commands, `python3 scripts/test-release-version.py`,
+   `shellcheck --severity=warning scripts/*.sh`, `actionlint`, `cargo deny check`.
 
 On a pull request the `push`, `publish`, `attest` and `tag` jobs skip, so
 nothing needs a secret yet. In compare mode the image scan looks for a

@@ -104,10 +104,13 @@ Decisions:
 
 ### REL-12 · MUST · After a release, `dev` is reopened by an auto-merging pull request
 
-- **Check:** `grep -nE "reopen-changelog.sh|set-workspace-version.sh|push-signed.sh|gh pr (create|merge)" $W/release.yml`
+- **Check:** `grep -nE "reopen-changelog.sh|set-workspace-version.sh|push-signed.sh|gh pr (create|merge)|\^\{commit\}|origin/main" $W/release.yml`
 - **Expect:** `prepare-dev` merges `main` into a `release/prepare-after-v…`
   branch, reopens `## [Unreleased]` through the script, bumps the workspace
   version, and opens a pull request into `dev` with `gh pr merge --auto --merge`.
+  It does so only when the tag's commit is the tip of `main`, checked before
+  the app token is minted; for an older tag it leaves a notice and does
+  nothing (`PIT-42`).
 - **Why:** a clean merge of `main` is not a correct changelog — git files
   entries merged during the release under the released heading. The script
   moves them. `--merge` keeps the ancestry the next release needs.
@@ -154,7 +157,9 @@ Decisions:
 
 ### REL-18 · SHOULD · `release.yml` can finish a partial release without creating anything twice
 
-- **Check:** `grep -nE "gh release view|--clobber" $W/release.yml`
-- **Expect:** creation is guarded by `gh release view`; uploads clobber.
+- **Check:** `grep -nE "gh release view|--clobber|refs/tags/" $W/release.yml`
+- **Expect:** creation is guarded by `gh release view`; uploads clobber. The
+  jobs check out `refs/tags/<tag>`, not a bare name a branch could shadow. An
+  older tag finishes its Release without touching `dev` (`REL-12`).
 - **Why:** a failed run cannot be rerun after 30 days, and a tag pushed by the
   wrong token starts nothing.

@@ -1,11 +1,11 @@
 # Templates
 
 Files to copy into a project that adopts the standard. They are the origin
-project's own pipeline files, taken from its integration branch, with the
+project's own pipeline files, taken from its `main` after a release, with the
 project's names replaced by placeholders. Nothing here runs in this repository:
 GitHub only executes workflows under a repository's root `.github/workflows/`.
 
-Taken from the origin project's `main` at commit `32ff51d` (2026-12-23). A
+Taken from the origin project's `main` at commit `adf82b1` (2026-12-23). A
 refresh replaces that line with the new commit. The action pins move in between: Dependabot proposes their updates
 once a month ([`.github/dependabot.yml`](../.github/dependabot.yml)), so a pin
 may be newer than that commit.
@@ -22,7 +22,7 @@ read than the build order does.
 | `.github/workflows/*.yml` | `.github/workflows/` | placeholders; the `integration` job in `ci.yml` |
 | `.github/dependabot.yml` | `.github/dependabot.yml` | ecosystems the project does not have |
 | `.github/tool-pins.env` | `.github/tool-pins.env` | nothing; `tool-pins.yml` moves the values |
-| `scripts/*.sh` | `scripts/` | `__CRATE_PREFIX__` in `auto-release-check.sh` |
+| `scripts/*.sh`, `scripts/*.py` | `scripts/` | `__CRATE_PREFIX__` in `auto-release-check.sh` |
 | `deny.toml` | `deny.toml` | the licence allow-list, the banned crates |
 | `.trivyignore.yaml` | `.trivyignore.yaml` | nothing; it starts empty |
 | `.gitattributes` | `.gitattributes` | file types the project adds |

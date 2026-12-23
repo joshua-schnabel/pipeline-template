@@ -37,8 +37,8 @@ Follow `build.md` step by step. For every step:
 - **Keep the comments.** They carry the reasons, and the next agent reads
   them.
 - **Verify** with the requirement checks `build.md` names for the step,
-  and run `actionlint` and `shellcheck --severity=warning scripts/*.sh`
-  locally before pushing.
+  and run `actionlint`, `shellcheck --severity=warning scripts/*.sh` and
+  `python3 scripts/test-release-version.py` locally before pushing.
 - **Stop at every maintainer step.** Settings, apps, environments, secrets
   and rulesets are in `${CLAUDE_PLUGIN_ROOT}/standard/setup.md`. Hand the
   user the exact part of that file that is due, and wait.

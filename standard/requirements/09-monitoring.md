@@ -26,8 +26,11 @@ measure daily.
 
 ### MON-03 · MUST · One issue reports everything that needs the maintainer
 
-- **Check:** `grep -nE "cron|issues: write|watchdog.sh" $W/watchdog.yml` and
-  the header comment of `scripts/watchdog.sh`.
+- **Check:** `grep -nE "cron|issues: write|watchdog.sh" $W/watchdog.yml`,
+  the header comment of `scripts/watchdog.sh`, and
+  `grep -n "newest_job " scripts/watchdog.sh` against
+  `grep -c "cron:" $W/*.yml` — every workflow with more than one `cron:`
+  has a `newest_job` call per scheduled job that the other schedule skips.
 - **Expect:** daily, after the daily scans. One issue labelled
   `watchdog`, assigned to the repository owner: created at the first problem,
   edited in place, commented on when a new problem appears, closed with
@@ -39,6 +42,10 @@ measure daily.
   - the newest push or dispatch run of `ci.yml` or `security.yml` on `dev` or
     `main` that is not green — a cancelled one does not count;
   - a failed newest run of every other scheduled or release workflow;
+  - for a workflow with more than one schedule, a failed newest run of each
+    scheduled job — the weekly lockfile `cargo update` among them — or none
+    in the recent runs. The newest run of the workflow is not enough: a green
+    daily run hides a red weekly one from the same morning (`PIT-44`);
   - a workflow GitHub disabled for inactivity;
   - a suppression on `dev` expiring within 21 days.
 - **Why:** an edit notifies nobody, a comment does; one issue is read.

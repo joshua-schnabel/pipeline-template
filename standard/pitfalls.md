@@ -83,6 +83,12 @@ a `cargo install --version`, or a version in an environment value.**
 transitive crates are in scope. Cargo itself resolves the graph as one.
 → `DEP-07`
 
+**PIT-41 — A field count misreads a `FROM` with a flag.** `awk '{print $2}'`
+on `FROM --platform=$BUILDPLATFORM rust:2.0 AS builder` yields the flag, so a
+major base-image bump classified as a patch. Match the whole line instead.
+And between the event and `gh pr merge --auto`, a push can add commits nobody
+classified; `--match-head-commit` refuses them. → `DEP-04`
+
 **PIT-20 — Dependabot's advisory source is not RustSec.** Advisories missing
 from the GitHub Advisory Database produce no security update. → `DEP-08`,
 `MON-01`
@@ -164,3 +170,22 @@ it. → `REL-08`, `SIG-05`
 
 **PIT-37 — A key stored in two environments is rotated in two places.** The
 release app's key sits in `release` and in `release-tag`.
+
+**PIT-40 — `sort -V` is not SemVer precedence.** It places `1.2.0` before
+`1.2.0-rc.1`, so a final release after its release candidate reads as older
+and is refused. Build metadata must not order at all. → `SRC-07`
+
+**PIT-42 — Finishing an older release by hand can roll `dev` back.**
+`release.yml`'s dispatch for an existing tag ran the housekeeping too, which
+stamped `dev` with the older version and reopened the changelog under it.
+Housekeeping belongs to the tag at the tip of `main` only. → `REL-12`
+
+**PIT-43 — `jq --arg` puts its value on the command line.** Building a login
+body with `jq -n --arg p "$TOKEN"` keeps the token out of `curl`'s arguments
+and puts it in `jq`'s, readable in `/proc/<pid>/cmdline`. `env.TOKEN` reads it
+from the environment. → `CRED-11`
+
+**PIT-44 — The newest run of a workflow is not the newest run of each of its
+jobs.** A workflow with a weekly and a daily schedule ends the weekly morning
+with the daily run; a watchdog that reads only the newest run never sees the
+weekly job fail. → `MON-03`
