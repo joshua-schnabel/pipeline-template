@@ -100,13 +100,21 @@ Everything that judges the tree before an image exists. All of it sits behind
 
 ### SRC-12 · SHOULD · Fetching the advisory database is retried
 
-- **Check:** `grep -nB2 -A6 "cargo deny" $W/ci.yml $W/advisories.yml | grep -niE "retry|for .* in|until|fetch"`
-- **Expect:** the fetch of the RustSec advisory database is attempted more
-  than once before the job fails.
-- **Why:** on 2026-12-18 a five-minute clone timeout failed the strict gate on
-  the release branch and skipped the whole release stage; rerunning fixed it.
-  In an unattended release that is a human step. *The origin project does not
-  meet this requirement yet.*
+- **Check:** `grep -n "cargo-deny-retry.sh\|cargo deny" $W/ci.yml $W/advisories.yml scripts/deny-new-advisories.sh`
+  and `grep -n "timeout-minutes" $W/ci.yml $W/advisories.yml $W/lockfile-maintenance.yml`
+- **Expect:** every advisories check whose result counts runs through
+  `scripts/cargo-deny-retry.sh` (the report-only reruns after a failure, with
+  `|| true`, may call `cargo deny` directly): a time limit per attempt, a new attempt only
+  after a time-out (any other exit is returned at once), up to three
+  attempts, and after a time-out the git lock files in the advisory-database
+  clones removed. Each job's `timeout-minutes` leaves room for every attempt
+  of every call.
+- **Why:** the fetch hung twice in three days in the origin project
+  (2026-12-18): once it skipped the whole release stage, once it blocked the
+  housekeeping pull request for three days. A rerun passed both times. A
+  killed fetch left `.git/shallow.lock` behind, so a plain retry would fail
+  at once. A job limit too short for the retries ends the job as cancelled,
+  and the script's error never appears.
 
 ### SRC-13 · SHOULD · `cargo-deny` floats, pinned tools are cached
 

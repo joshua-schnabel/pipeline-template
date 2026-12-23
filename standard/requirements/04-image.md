@@ -65,13 +65,18 @@ bytes that ship.
 - **Why:** the tag tells Dependabot what to propose, the digest fixes what is
   built.
 
-### IMG-09 · MUST · Container images the workflows run are pinned by digest, with a note
+### IMG-09 · MUST · Container images the workflows run are pinned by digest, in the pin file
 
-- **Check:** `grep -nE "container:|docker run" -A3 $W/*.yml | grep -n "@sha256:"`
-- **Expect:** every `container:` and `docker run` image carries a digest, and
-  a comment at the pin says it needs a manual bump.
-- **Why:** Dependabot does not update these references, and an untagged image
-  is `:latest`.
+- **Check:** `grep -nE "container:|docker run" $W/*.yml` and
+  `grep -nE "_IMAGE=" .github/tool-pins.env`
+- **Expect:** no `container:` image. Every `docker run` takes its image from
+  `.github/tool-pins.env` through `scripts/tool-pins.sh get`, and every
+  image there reads `<image>:<tag>@sha256:<64 hex>`, the digest of the
+  multi-arch index.
+- **Why:** Dependabot does not update these references (PIT-18), and an
+  untagged image is `:latest`. In the pin file, `tool-pins.yml` moves them
+  (`DEP-13`). A `container:` image starts before the job's first step, so it
+  could only come from another job's output — `docker run` keeps it simple.
 
 ### IMG-10 · SHOULD · A failed vulnerability-database download is retried once from another registry
 

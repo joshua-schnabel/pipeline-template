@@ -75,8 +75,9 @@ the default branch, and no setting changes that. → `DEP-05`
 **PIT-17 — `fetch-metadata` misreads a `FROM` with tag and digest.** It reports
 no update type, or a major. → `DEP-04`
 
-**PIT-18 — Dependabot does not update `container:` or `docker run` references.**
-→ `IMG-09`
+**PIT-18 — Dependabot does not update `container:` or `docker run` references,
+a `cargo install --version`, or a version in an environment value.**
+→ `IMG-09`, `DEP-13`
 
 **PIT-19 — Dependabot's cargo updater can write an inconsistent lockfile** when
 transitive crates are in scope. Cargo itself resolves the graph as one.
@@ -105,9 +106,11 @@ read very differently. → `SRC-03`
 **PIT-25 — cargo-deny has no expiry on an ignore entry.** The date in the reason
 is decoration unless a step enforces it. → `SRC-09`
 
-**PIT-26 — Fetching the advisory database can time out.** The clone of the
-RustSec database failed after five minutes on 2026-12-18 and took the release
-stage with it. It is infrastructure: rerun the failed jobs. → `SRC-12`
+**PIT-26 — Fetching the advisory database can hang.** The clone of the
+RustSec database hung for five minutes twice on 2026-12-18, once taking the
+release stage with it. A git killed mid-fetch leaves its lock files, and the
+next fetch of that clone fails at once. Retry on a time-out only, and clear
+the locks first. → `SRC-12`
 
 ## Shell and tools
 
@@ -127,6 +130,20 @@ with the dashes removed. The watchdog script uses it, so its dry run
 
 **PIT-31 — A log line starting with `::` is a workflow command.** Third-party
 text belongs in the summary file, not the log. → `MON-08`
+
+**PIT-38 — A step without `shell:` hides a failure in a pipe.** It runs as
+`bash -e` without pipefail, so `cmd | tee log` takes `tee`'s exit status and a
+failed `cmd` leaves the step green. `shell: bash` adds pipefail. The same
+holds for `echo "x=$(cmd)" >> "$GITHUB_OUTPUT"`: a failed substitution does
+not fail the `echo`. Assign first, then write. → `MON-10`
+
+**PIT-39 — Under pipefail, a reader that stops early fails the pipe.**
+`cmd | grep -q` and `cmd | head -1` stop reading at the first match, and `cmd`
+dies of SIGPIPE if it writes after the reader has exited — a red step that
+depends on how much `cmd` printed and how fast. Newer ShellCheck releases
+report `cmd | grep -q` as SC2337, so it turns the lint red as well. Use a
+here-string (`grep -q … <<< "$out"`), a test of the output
+(`[ -n "$(cmd)" ]`) or `sed -n 1p`, which reads to the end. → `MON-10`
 
 ## Releases and registries
 

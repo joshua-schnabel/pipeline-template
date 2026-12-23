@@ -114,8 +114,8 @@ Writes whose follow-up event must start a workflow use an app token.
 ### D-05 — Two apps: one for releases, one for maintenance
 
 The release app pushes the tag and opens the release and housekeeping pull
-requests. The maintenance app opens and auto-merges the lockfile pull request.
-(`CRED-19`)
+requests. The maintenance app opens and auto-merges the lockfile pull request,
+and opens the tool-pin pull request (D-19). (`CRED-19`)
 
 - **Why:** the tag ruleset admits exactly one identity, and the maintenance
   key sits in a different environment for a different job.
@@ -257,3 +257,29 @@ it for. (`DEP-06`)
   release branch keeps the rule: only one pull request targets it at a time.
 - **Residual:** two pull requests can each pass and break in combination. The
   push run on the integration branch catches it, and the watchdog reports it.
+
+### D-19 — Tool pins Dependabot cannot see live in a file the maintenance app may change
+
+The version of each cargo tool the workflows install and every image they run
+with `docker run` sit in `.github/tool-pins.env`. The workflows read them at
+run time; a weekly job moves them and opens a pull request into the
+integration branch, which the maintainer merges. (`DEP-13`, `IMG-09`)
+
+- **Why:** Dependabot does not read a `cargo install --version`, a
+  `docker run` image or a `container:` image, so these pins went stale while
+  everything else moved. A pull request that changes `.github/workflows/`
+  needs an app with the Workflows permission, and neither app has it: a stolen
+  key that cannot change workflows cannot plant a step beside the release key.
+  A file outside `.github/workflows/` can be moved by the maintenance app as
+  it is.
+- **Why not merged unattended:** these tools run beside credentials or with
+  write access to code scanning results. A new release of one is third-party
+  code, the same case as a third-party action (D-08).
+- **Rejected — the watchdog reports stale pins:** it was built first. Every
+  report then needed a hand-made pull request — maintenance the standard
+  exists to remove.
+- **Rejected — a third app with the Workflows permission:** one more key, and
+  one that can rewrite every workflow; a weekly bump does not justify it.
+- **Rejected — the Workflows permission for the maintenance app:** the key
+  that runs every week would become able to change workflows, which reverses
+  D-05's reason for keeping it narrow.

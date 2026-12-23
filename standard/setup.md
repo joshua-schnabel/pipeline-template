@@ -56,7 +56,7 @@ Create two; the names become the bot logins.
 
 | | Release app | Maintenance app |
 |---|---|---|
-| Used by | tag push, release pull request, housekeeping pull request | lockfile pull request and its auto-merge |
+| Used by | tag push, release pull request, housekeeping pull request | lockfile pull request and its auto-merge, tool-pin pull request |
 | Repository permissions | Contents: **write**, Pull requests: **write** | the same |
 | Not granted | Workflows, and everything else | the same |
 | Webhook | inactive | inactive |
