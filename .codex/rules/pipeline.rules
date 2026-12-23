@@ -1,0 +1,49 @@
+# Additional checks on direct commands leaving the sandbox. Never grant access.
+# Keep read-only diagnostics available and leave merges and settings to people.
+prefix_rule(
+    pattern = [["gh", "gh.exe"], "pr", ["merge", "review"]],
+    decision = "forbidden",
+    justification = "Report the verdict to the maintainer.",
+    match = ["gh pr merge 42", "gh.exe pr review 42 --approve"],
+    not_match = ["gh pr view 42", "gh pr checks 42"],
+)
+prefix_rule(
+    pattern = [["gh", "gh.exe"], ["secret", "variable"], ["set", "delete"]],
+    decision = "forbidden",
+    justification = "The maintainer manages secrets and variables.",
+    match = ["gh secret set NAME", "gh.exe secret delete NAME", "gh variable set NAME"],
+    not_match = ["gh secret list"],
+)
+prefix_rule(
+    pattern = [["gh", "gh.exe"], "repo", "edit"],
+    decision = "forbidden",
+    justification = "Hand repository settings to the maintainer.",
+    match = ["gh repo edit --enable-auto-merge"],
+)
+# A prefix cannot inspect arbitrary refspecs, remotes or option positions.
+# Require review for every other push and for API calls that may mutate state.
+prefix_rule(
+    pattern = [["git", "git.exe"], "push"],
+    decision = "prompt",
+    justification = "Check the destination, options and refspec before pushing a PR branch.",
+    match = ["git push -u origin feature/example"],
+)
+prefix_rule(
+    pattern = [["gh", "gh.exe"], "api"],
+    decision = "prompt",
+    justification = "Check the method, endpoint and fields. Only use authorized operations.",
+    match = ["gh api repos/owner/repo"],
+)
+prefix_rule(
+    pattern = [["git", "git.exe"], "push", ["-f", "--force", "--force-with-lease", "--mirror", "--all", "--tags"]],
+    decision = "forbidden",
+    justification = "Push one review branch without rewriting history or publishing tags.",
+    match = ["git push -f origin topic", "git.exe push --force-with-lease"],
+)
+prefix_rule(
+    pattern = [["git", "git.exe"], "push", "origin", ["main", "dev", "HEAD:main", "HEAD:dev", "HEAD:refs/heads/main", "HEAD:refs/heads/dev", "-f", "--force", "--force-with-lease", "--mirror", "--all", "--tags"]],
+    decision = "forbidden",
+    justification = "Use a pull request from a topic branch.",
+    match = ["git push origin main", "git push origin HEAD:dev", "git push origin --force topic"],
+    not_match = ["git push origin feature/example"],
+)

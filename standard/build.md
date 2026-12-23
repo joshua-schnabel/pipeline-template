@@ -50,7 +50,8 @@ database tag is the one pin left to a human.
 1. Copy `templates/pipeline-profile.yml` to `.github/pipeline-profile.yml` and
    fill in every value ([`profile.md`](profile.md)).
 2. Merge `templates/.claude/settings.json` into `.claude/settings.json`. Keep
-   the `deny` block whole.
+   the `deny` block whole. For Codex, follow the
+   [separate setup](../docs/codex.md) before granting credentialed access.
 3. Add the five hard rules to `AGENTS.md` (`DOC-03`).
 4. Copy `templates/.gitattributes`.
 

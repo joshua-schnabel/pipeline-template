@@ -31,7 +31,8 @@ the step that makes self-maintenance real.
   Source, any `Cargo.toml`, configuration, `.cargo/`, the suppression files or
   any other Dockerfile line stop it.
 - **Why:** those are decisions. An allow-list fails safe when a new kind of
-  file appears.
+  file appears. For example, a new `.codex/` configuration file falls
+  outside this list and holds the automatic release.
 
 ### AUTO-04 · MUST · It releases only from a clean, green state
 
