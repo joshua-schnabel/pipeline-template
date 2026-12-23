@@ -1,7 +1,7 @@
 # Templates
 
 Files to copy into a project that adopts the standard. They are the origin
-project's own pipeline files, taken from its integration branch, with the
+project's own pipeline files, taken from its `main` after a release, with the
 project's names replaced by placeholders. Nothing here runs in this repository:
 GitHub only executes workflows under a repository's root `.github/workflows/`.
 

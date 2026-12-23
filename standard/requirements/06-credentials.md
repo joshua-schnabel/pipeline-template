@@ -130,7 +130,7 @@ Checks that list secrets show **names only**.
 
 - **Check:** `grep -rnE "password-stdin|REGISTRY_AUTH_FILE|--data @-|-K -" $W/ scripts/`
   and `grep -rnE -- "--(dest|src)-creds|-H ['\"]Authorization" $W/ scripts/ | grep -vE ":[0-9]+:\s*#"`
-  and `grep -rnE "jq .*--arg[^|]*\$(TOKEN|PASS|SECRET)" $W/ scripts/`
+  and `grep -rnE 'jq .*--arg[^|]*\$\{?[A-Z_]*(TOKEN|PASS|SECRET)' $W/ scripts/`
 - **Expect:** matches for the first. For the second and third, nothing in a
   workflow or a script a workflow runs with a real credential; a test script
   that sends a throwaway token to a local container is not a finding. `jq`

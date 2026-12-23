@@ -46,7 +46,7 @@ case. Decisions:
 
 ### DEP-04 · MUST · A base-image update is classified from the Dockerfile's diff
 
-- **Check:** `grep -n "FROM" $W/dependabot-auto-merge.yml`
+- **Check:** `grep -nE "FROM|match-head-commit" $W/dependabot-auto-merge.yml`
 - **Expect:** only complete `FROM <image>[:<tag>]@sha256:<digest> [AS <stage>]`
   lines are compared. Same image and only the digest changed → patch; same
   image, same first number, same suffix → minor; anything else — another

@@ -157,7 +157,7 @@ Decisions:
 
 ### REL-18 · SHOULD · `release.yml` can finish a partial release without creating anything twice
 
-- **Check:** `grep -nE "gh release view|--clobber" $W/release.yml`
+- **Check:** `grep -nE "gh release view|--clobber|refs/tags/" $W/release.yml`
 - **Expect:** creation is guarded by `gh release view`; uploads clobber. The
   jobs check out `refs/tags/<tag>`, not a bare name a branch could shadow. An
   older tag finishes its Release without touching `dev` (`REL-12`).
