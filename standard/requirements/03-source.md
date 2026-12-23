@@ -102,8 +102,9 @@ Everything that judges the tree before an image exists. All of it sits behind
 
 - **Check:** `grep -n "cargo-deny-retry.sh\|cargo deny" $W/ci.yml $W/advisories.yml scripts/deny-new-advisories.sh`
   and `grep -n "timeout-minutes" $W/ci.yml $W/advisories.yml $W/lockfile-maintenance.yml`
-- **Expect:** every advisories check runs through
-  `scripts/cargo-deny-retry.sh`: a time limit per attempt, a new attempt only
+- **Expect:** every advisories check whose result counts runs through
+  `scripts/cargo-deny-retry.sh` (the report-only reruns after a failure, with
+  `|| true`, may call `cargo deny` directly): a time limit per attempt, a new attempt only
   after a time-out (any other exit is returned at once), up to three
   attempts, and after a time-out the git lock files in the advisory-database
   clones removed. Each job's `timeout-minutes` leaves room for every attempt

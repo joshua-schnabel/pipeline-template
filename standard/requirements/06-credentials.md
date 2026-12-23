@@ -187,7 +187,8 @@ Checks that list secrets show **names only**.
 - **Check:** list every push, tag, pull request, retarget, merge and
   auto-merge a workflow makes, with the token it uses.
 - **Expect:** the tag, the release pull request, the housekeeping pull request
-  and the lockfile pull request and its auto-merge use an app token. The one
+  the lockfile pull request and its auto-merge, and the tool-pin pull request
+  use an app token. The one
   `GITHUB_TOKEN` case — Dependabot's auto-merge — is covered by
   `dev-catchup.yml` (`DEP-06`).
 - **Why:** GitHub starts no workflow from an event `GITHUB_TOKEN` caused,

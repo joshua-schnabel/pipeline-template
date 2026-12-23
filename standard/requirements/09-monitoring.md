@@ -90,3 +90,21 @@ measure daily.
 - **Expect:** `--dry-run` prints the issue body and changes nothing.
 - **Why:** it makes the script testable from a workstation that has GNU
   `date`.
+
+### MON-10 · SHOULD · No step hides a failure
+
+- **Check:** `grep -nE "\| *(tee|grep -q|head)|\$\(.*GITHUB_OUTPUT" $W/*.yml scripts/*.sh`,
+  then the `shell:` of each step and the `set` line of each script found.
+- **Expect:** a pipe whose first command can fail runs with pipefail
+  (`shell: bash` in a step, `set -o pipefail` in a script), or its result is
+  checked afterwards. Under pipefail no pipe ends in a reader that stops
+  early (`| grep -q`, `| head -1`). A command substitution is assigned before
+  it is written to `$GITHUB_OUTPUT`.
+- **Why:** the watchdog sees red runs only. A failed `cargo update` behind a
+  `tee` once reported "nothing to propose", green, and a lockfile that stops
+  moving says nothing (PIT-38). The opposite also happens: `| head -1` under
+  pipefail turns a normal run red at random (PIT-39). *The templates do
+  not meet this yet: `lockfile-maintenance.yml`'s `cargo update` step lacks
+  `shell: bash` (fixed in the origin project, not yet released), and
+  `scripts/auto-release-check.sh` takes the newest tag with `| head -1` under
+  pipefail.*

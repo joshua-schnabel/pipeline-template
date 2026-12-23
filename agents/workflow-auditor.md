@@ -143,7 +143,7 @@ those jobs.
    hand-pushes a `v*` tag.
 10. **Docs follow** [DOC-02]. A change to jobs, permissions, environments or
     secrets is reflected in the project's pipeline documents.
-11. **Failures are not swallowed** [PIT-38, PIT-39]. A step whose failure
+11. **Failures are not swallowed** [MON-10]. A step whose failure
     could hide in a pipe has `shell: bash` (pipefail), or the pipe's result
     is checked afterwards; `x=$(cmd)` is assigned before it is written to
     `$GITHUB_OUTPUT`, not inside the `echo`. Under pipefail no pipe ends in

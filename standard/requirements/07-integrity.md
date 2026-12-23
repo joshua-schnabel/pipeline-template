@@ -10,7 +10,7 @@ Decision: [D-12](../principles.md#d-12--commits-are-signed-by-being-created-thro
 
 ### SIG-02 · MUST · Pipeline commits are created through the Git database API and verified before the branch moves
 
-- **Check:** `grep -n "verified" scripts/push-signed.sh $W/lockfile-maintenance.yml`
+- **Check:** `grep -n "verified" scripts/push-signed.sh $W/lockfile-maintenance.yml $W/tool-pins.yml`
 - **Expect:** the commit is created with an app token and no author or
   committer of its own; `verification.verified` is read back; the ref is moved
   only when it is `true`.
