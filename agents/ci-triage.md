@@ -28,8 +28,11 @@ Steps:
 3. Classify it as exactly one of:
    - **infra**: registry or API rate limits (HTTP 429, `TOOMANYREQUESTS`),
      network timeouts — including a timeout fetching the RustSec advisory
-     database (pitfall PIT-26) — runner loss, a GitHub outage, a
-     vulnerability-DB download failure in Trivy. Rerunning is the fix.
+     database (pitfall PIT-26) — runner loss, a GitHub outage or a GitHub
+     API 5xx ("No server is currently available to service your request",
+     even with a green status page), a vulnerability-DB download failure in
+     Trivy. Rerunning is the fix; if the same job fails the same way twice
+     in a row, say so — a third rerun is the maintainer's call.
    - **flaky**: a test that fails on a race, for example `Address already in
      use`, a timing assertion, or an order-dependent result, where the same
      commit has passed elsewhere. Check whether it has passed before:

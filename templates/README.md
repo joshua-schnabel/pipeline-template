@@ -5,11 +5,12 @@ project's own pipeline files, taken from its integration branch, with the
 project's names replaced by placeholders. Nothing here runs in this repository:
 GitHub only executes workflows under a repository's root `.github/workflows/`.
 
-Taken from the origin project's `dev` at commit `e7db05e` (2026-12-18). A
-refresh replaces that line with the new commit. The action pins move in
-between: Dependabot proposes their updates once a month
-([`.github/dependabot.yml`](../.github/dependabot.yml)), so a pin may be newer
-than that commit.
+Taken from the origin project's `main` at commit `f4695e0` (2026-12-22), with
+the values of `.github/tool-pins.env` from its `dev` at `bc8f2b9`, where its
+`tool-pins.yml` had moved them. A refresh replaces that line with the new
+commits. The action pins move in between: Dependabot proposes their updates
+once a month ([`.github/dependabot.yml`](../.github/dependabot.yml)), so a pin
+may be newer than that commit.
 
 The order in which to bring them in — and what has to exist before each one can
 work — is [`standard/build.md`](../standard/build.md). Copying everything at
@@ -22,6 +23,7 @@ read than the build order does.
 |---|---|---|
 | `.github/workflows/*.yml` | `.github/workflows/` | placeholders; the `integration` job in `ci.yml` |
 | `.github/dependabot.yml` | `.github/dependabot.yml` | ecosystems the project does not have |
+| `.github/tool-pins.env` | `.github/tool-pins.env` | nothing; `tool-pins.yml` moves the values |
 | `scripts/*.sh` | `scripts/` | `__CRATE_PREFIX__` in `auto-release-check.sh` |
 | `deny.toml` | `deny.toml` | the licence allow-list, the banned crates |
 | `.trivyignore.yaml` | `.trivyignore.yaml` | nothing; it starts empty |

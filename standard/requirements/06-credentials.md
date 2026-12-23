@@ -55,8 +55,8 @@ Checks that list secrets show **names only**.
   the `environment:` of each job found.
 - **Expect:** `ci.yml` `push`, `publish` → `registry`; `tag` → `release-tag`;
   `release.yml` `prepare-dev` and `release-dispatch.yml` → `release`;
-  `lockfile-maintenance.yml` `propose`, `enable` → `maintenance`. Nothing else
-  reads a secret.
+  `lockfile-maintenance.yml` `propose`, `enable` and `tool-pins.yml`
+  `propose` → `maintenance`. Nothing else reads a secret.
 - **Why:** without `environment:` the job gets no environment secret, and
   the fix that is quickest to reach for is a repository secret.
 

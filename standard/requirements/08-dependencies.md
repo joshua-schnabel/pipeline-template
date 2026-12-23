@@ -5,13 +5,15 @@ case. Decisions:
 [D-08](../principles.md#d-08--what-is-merged-without-review-and-what-is-not),
 [D-09](../principles.md#d-09--a-cooldown-before-every-unattended-merge),
 [D-10](../principles.md#d-10--a-full-cargo-update-beside-dependabot),
-[D-14](../principles.md#d-14--missing-runs-are-dispatched-the-default-branch-stays-the-release-branch).
+[D-14](../principles.md#d-14--missing-runs-are-dispatched-the-default-branch-stays-the-release-branch),
+[D-19](../principles.md#d-19--tool-pins-dependabot-cannot-see-live-in-a-file-the-maintenance-app-may-change).
 
 | Source | Covers | Merged by |
 |---|---|---|
 | Dependabot | direct crates, actions, base images | `dependabot-auto-merge.yml` |
 | `lockfile-maintenance.yml` | the whole crate graph | itself, after a cooldown |
 | Dependabot security updates | advisories GitHub knows | retargeted to `dev`, then as above |
+| `tool-pins.yml` | tools and images the workflows install or run | the maintainer |
 
 ## Dependabot
 
@@ -116,6 +118,29 @@ case. Decisions:
 - **Expect:** one fixed branch, rebuilt from current `dev` each week, listed
   in the janitor's `branches-ignore` and known to the watchdog.
 - **Why:** it is moved with a force update; a hand-pushed commit is lost.
+
+## Tool pins
+
+### DEP-13 · MUST · Tools Dependabot cannot see are moved by a weekly pull request
+
+- **Check:** `grep -nE "cron|environment:|permissions:|ref: dev|tool-pins.sh|verified|auto" $W/tool-pins.yml` and
+  `grep -n "maintenance/tool-pins" scripts/watchdog.sh`
+- **Expect:** every version a workflow passes to `cargo install` and every
+  image it runs with `docker run` is read from `.github/tool-pins.env`
+  through `scripts/tool-pins.sh get`, which checks it against a strict
+  pattern. A weekly `tool-pins.yml` moves each pin forward only — a crate or
+  release after a seven-day cooldown, an image by tag and index digest — in
+  a job with no environment and a read-only token on a checkout of `dev`. A
+  second job in `environment: maintenance` with `permissions: {}` and no
+  checkout revalidates the file, commits it through the API, checks the
+  commit is verified, and opens or refreshes one pull request from
+  `maintenance/tool-pins` into `dev`. Auto-merge is never enabled. The
+  watchdog treats that pull request like an update pull request.
+- **Why:** Dependabot reads none of these references (PIT-18), so they go
+  stale while everything else moves. The file is outside
+  `.github/workflows/` because the maintenance app lacks the Workflows
+  permission on purpose (D-19). Not merged unattended because each tool is
+  third-party code that runs in CI.
 
 ## Settings these depend on
 

@@ -133,13 +133,23 @@ those jobs.
    validated.
 8. **Pinning** [CRED-15, CRED-16, IMG-09]. Every `uses:` names a full 40-hex
    SHA with a version comment. Every non-GitHub action is on the
-   repository's allowed list. Container images are pinned by digest.
+   repository's allowed list. Container images are pinned by digest and,
+   like every `cargo install` version, read from `.github/tool-pins.env`
+   through `scripts/tool-pins.sh get` [DEP-13]; a literal version or image in
+   a workflow is a pin nothing moves.
 9. **Release integrity** [REL-05, REL-10, REL-16]. A Release is created as a
    draft, its assets are uploaded, and only then is it published (immutable
    releases). Tags are pushed only by `ci.yml`'s `tag` job. Nothing
    hand-pushes a `v*` tag.
 10. **Docs follow** [DOC-02]. A change to jobs, permissions, environments or
     secrets is reflected in the project's pipeline documents.
+11. **Failures are not swallowed** [PIT-38, PIT-39]. A step whose failure
+    could hide in a pipe has `shell: bash` (pipefail), or the pipe's result
+    is checked afterwards; `x=$(cmd)` is assigned before it is written to
+    `$GITHUB_OUTPUT`, not inside the `echo`. Under pipefail no pipe ends in
+    a reader that stops early (`| grep -q`, `| head -1`): use a here-string,
+    a test of the output, or `sed -n 1p`. A time limit (`timeout-minutes`)
+    leaves room for every retry inside the job [SRC-12].
 
 Then run `actionlint` on the changed files, if it is installed, and report
 its output.

@@ -32,9 +32,10 @@ measure daily.
   `watchdog`, assigned to the repository owner: created at the first problem,
   edited in place, commented on when a new problem appears, closed with
   "All clear". It reports at least:
-  - an update pull request (Dependabot's or the lockfile's, from this
-    repository) open longer than ten days, a release pull request into `main`
-    open longer than two;
+  - an update pull request (Dependabot's, the lockfile's or the tool pins',
+    from this repository) open longer than ten days, a release pull request
+    into `main` or the housekeeping pull request into `dev` open longer than
+    two;
   - the newest push or dispatch run of `ci.yml` or `security.yml` on `dev` or
     `main` that is not green — a cancelled one does not count;
   - a failed newest run of every other scheduled or release workflow;

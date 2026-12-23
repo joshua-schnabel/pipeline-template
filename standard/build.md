@@ -35,16 +35,15 @@ says of which commit). Their versions are not a recommendation, and none is
 | Base images in the project's `Dockerfile` | the project's Dependabot, `docker` ecosystem — nothing to do |
 | The Rust toolchain (`toolchain: stable`, the beta leg, the MSRV read from the manifest) | nothing: each run takes the current one |
 | `cargo install cargo-deny --locked`, without a version | nothing: it floats on purpose (`SRC-13`) |
-| `cargo-llvm-cov` in `ci.yml` and `release.yml` | **by hand**, in two places per file: the `cargo install --version` line and the cache `key:` above it — a key left behind keeps restoring the old binary |
-| The `rhysd/actionlint` image in `security.yml` | **by hand** (`IMG-09`) |
-| The `semgrep/semgrep` image in `security.yml` | **by hand** (`IMG-09`); its comment says which tag to take |
+| `CARGO_LLVM_COV`, `ACTIONLINT_IMAGE` and `SEMGREP_IMAGE` in `.github/tool-pins.env` | the project's `tool-pins.yml`, as a weekly pull request the maintainer merges (`DEP-13`) — nothing to do once it is in place |
 | The Trivy database tag (`trivy-db:2`) in `TRIVY_DB_REPOSITORY`, `ci.yml` and `image-scan.yml` | **by hand**, but rarely: it is the database's schema version, and moves only when Trivy announces a new one |
 | `shellcheck` in `security.yml` | nothing: it is the runner's, and changes when the runner image does |
 
-Dependabot cannot see the hand-moved ones: it does not read `container:`,
-`docker run`, a `cargo install` line or an environment value. When you copy the templates, bring
-those up to their current release in the same pull request, and keep tag and
-digest together. After that they stay where they are until someone moves them.
+Dependabot does not read `container:`, `docker run`, a `cargo install` line
+or an environment value (PIT-18). That is why the tool versions sit in
+`.github/tool-pins.env`, where `tool-pins.yml` moves them; until that workflow
+runs in the project (step 7), they stay at the template's values. The Trivy
+database tag is the one pin left to a human.
 
 ## 1. Profile and agent rules
 
@@ -59,9 +58,10 @@ digest together. After that they stay where they are until someone moves them.
 
 ## 2. The gates, without publishing
 
-1. Copy `ci.yml` and `security.yml`, `deny.toml`, `.trivyignore.yaml`, and the
-   scripts they call: `changelog-version.sh`, `deny-new-advisories.sh`,
-   `trivy-new-findings.sh`.
+1. Copy `ci.yml` and `security.yml`, `deny.toml`, `.trivyignore.yaml`,
+   `.github/tool-pins.env`, and the scripts they call: `changelog-version.sh`,
+   `deny-new-advisories.sh`, `cargo-deny-retry.sh`, `trivy-new-findings.sh`,
+   `tool-pins.sh`.
 2. Replace the placeholders ([`templates/README.md`](../templates/README.md)).
 3. Rewrite the `integration` job's service setup for the project. Keep its
    shape (`IMG-06`).
@@ -118,12 +118,12 @@ ruleset).
 
 ## 7. Unattended operation
 
-1. Copy `lockfile-maintenance.yml`, `advisories.yml`, `image-scan.yml`,
-   `watchdog.yml` and `watchdog.sh`.
+1. Copy `lockfile-maintenance.yml`, `tool-pins.yml`, `advisories.yml`,
+   `image-scan.yml`, `watchdog.yml` and `watchdog.sh`.
 2. Release once more. Schedules run the default branch's copy, so these
    workflows do nothing until a release contains them.
 
-*Verify:* `MON-*`, `AUTO-*`, `DEP-08` to `DEP-11`. Start each scheduled
+*Verify:* `MON-*`, `AUTO-*`, `DEP-08` to `DEP-11`, `DEP-13`. Start each scheduled
 workflow once by hand on `main` and read its run.
 
 ## 8. Documentation
