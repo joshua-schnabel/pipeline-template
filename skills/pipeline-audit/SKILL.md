@@ -5,6 +5,11 @@ description: Audit a project's CI/CD pipeline against the pipeline standard and 
 
 # Audit a pipeline against the standard
 
+In Codex, resolve `${CLAUDE_PLUGIN_ROOT}` from this trusted skill's directory
+(`../..`). Keep the target project as the working directory.
+In Codex, use [pipeline-agent](../pipeline-agent/SKILL.md) to locate
+role instructions for both delegated and inline checks.
+
 Read-only. Nothing in this skill edits a file, changes a setting, reruns a job
 or comments on a pull request. The output is a report.
 

@@ -5,6 +5,11 @@ description: Watch a running release of a project that follows the pipeline stan
 
 # Watch a release through
 
+In Codex, resolve `${CLAUDE_PLUGIN_ROOT}` from this trusted skill's directory
+(`../..`). Keep the target project as the working directory.
+In Codex, use [pipeline-agent](../pipeline-agent/SKILL.md) to locate
+role instructions for both delegated and inline checks.
+
 A release passes through four stages. Watch each to its end, and say plainly
 where it stands. You observe and report; the only thing you may restart is a
 job that failed for an infrastructure reason, and only if the project's rules

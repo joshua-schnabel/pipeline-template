@@ -11,7 +11,7 @@ that has never seen either project.
 
 ## What you can do with it
 
-| You want to | Read | With Claude Code |
+| You want to | Read | With Claude Code or Codex |
 |---|---|---|
 | Understand the pipeline and why it is shaped this way | [`standard/principles.md`](standard/principles.md) | — |
 | **Build** the pipeline in a project | [`standard/build.md`](standard/build.md) | skill `pipeline-build` |
@@ -25,9 +25,10 @@ that has never seen either project.
 |---|---|
 | [`standard/`](standard/) | The specification: principles, decisions, the numbered requirements, pitfalls, setup, build order, audit procedure. Plain Markdown, no tool assumed. |
 | [`templates/`](templates/) | Workflows, scripts, rulesets and configuration to copy into a project. |
-| [`agents/`](agents/) | Subagents that audit, verify and review. Each reports; none fixes, merges or changes a setting. |
-| [`skills/`](skills/) | Procedures: build the pipeline, audit it, watch a release. |
+| [`agents/`](agents/) | Subagents that audit, verify and review. Reviews only report findings. The ADR writer can create one decision record. |
+| [`skills/`](skills/) | Build or audit a pipeline, watch a release or delegate a named review. |
 | [`docs/adr/`](docs/adr/) | Decisions about this repository itself. |
+| [`.codex/`](.codex/) | Codex role profiles and command rules for this trusted checkout. |
 | `.claude-plugin/` | The manifests that make the repository installable as a Claude Code plugin. |
 | `.github/` | Dependabot's configuration, which keeps the action pins in `templates/` current. No workflows: nothing here runs. |
 
@@ -81,6 +82,13 @@ Clone the repository, or read it on GitHub, and point the agent at
 shell. Where a file says `${CLAUDE_PLUGIN_ROOT}`, read "the root of this
 repository".
 
+### With Codex
+
+Follow the [Codex setup and verification guide](docs/codex.md). Both clients
+use the same marketplace and role instructions. In a target project ask
+Codex to use `pipeline:pipeline-agent` with a role name and scope. The model
+and reasoning effort for each role live in [its Codex profile](.codex/agents/).
+
 ### With Claude Code
 
 The repository is a plugin and its own marketplace. A project opts in with two
@@ -111,11 +119,11 @@ Marketplaces). Why a plugin and not a submodule or a sync job:
 
 A project supplies its own names — image, registries, app logins, document
 paths — in one file, [`.github/pipeline-profile.yml`](standard/profile.md).
-Nothing in this repository names a project.
+The shared roles use that profile to resolve names in the target project.
 
 ## Agents
 
-| Agent | Does | Model |
+| Agent | Does | Claude model |
 |---|---|---|
 | [`conformance-auditor`](agents/conformance-auditor.md) | Checks a project's pipeline files against every file-based requirement | sonnet |
 | [`settings-auditor`](agents/settings-auditor.md) | Checks rulesets, environments, secret names and Actions settings | sonnet |
@@ -133,6 +141,7 @@ Nothing in this repository names a project.
 
 | Skill | Use it when |
 |---|---|
+| [`pipeline-agent`](skills/pipeline-agent/SKILL.md) | run a named pipeline role in Codex |
 | [`pipeline-build`](skills/pipeline-build/SKILL.md) | a project should get the pipeline, or one of its parts |
 | [`pipeline-audit`](skills/pipeline-audit/SKILL.md) | a pipeline should be checked against the standard |
 | [`release-watch`](skills/release-watch/SKILL.md) | a release is running and should be followed to the verified Release |

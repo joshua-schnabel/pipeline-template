@@ -37,9 +37,9 @@ your task.
    `d=$(mktemp -d) && git archive <ref> | tar -x -C "$d" && cd "$d"`.
    Checks then run as written, with `W=.github/workflows`.
 3. Note the audited commit (`git rev-parse <ref>`) and the standard's
-   version: the commit the plugin was installed at — the last segment of
-   `${CLAUDE_PLUGIN_ROOT}` — or, in a clone of the standard, its
-   `git rev-parse HEAD`. If you cannot tell, write "unknown".
+   version: the verified source commit of the installed plugin or, in a
+   clone of the standard, its `git rev-parse HEAD`. A cache directory such
+   as `local` gives no commit. If you cannot tell, write "unknown".
 
 ## What to check
 

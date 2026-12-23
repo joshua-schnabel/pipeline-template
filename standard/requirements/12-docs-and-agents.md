@@ -32,18 +32,28 @@ are told, and what they are kept from, is part of the pipeline.
 
 ### DOC-04 · MUST · The agent's permission rules deny what the hard rules forbid
 
-- **Check:** `jq -r '.permissions.deny[]' .claude/settings.json`
+- **Check:** for Claude Code, `jq -r '.permissions.deny[]' .claude/settings.json`.
+  For projects using Codex, also inspect the project's command rules and
+  [verify their scope](../../docs/codex.md#command-rules). Review the files
+  at the audited ref without activating untrusted configuration.
 - **Expect:** at least `gh pr merge`, `gh pr review`, `gh secret set`,
   `gh secret delete` and the force-push forms of `git push` — for every shell
-  the agent has.
+  the agent has. Record evidence per runtime in the same row. A prompt
+  alone cannot establish a denial. If enforcement depends on a local or
+  managed policy that cannot be inspected, record that part as `UNCLEAR`.
+  Any confirmed failure takes precedence.
 - **Why:** a rule in prose is a request; a deny rule is a stop.
 
 ### DOC-05 · SHOULD · The shared agents and skills are enabled, and not copied
 
-- **Check:** `jq '.extraKnownMarketplaces, .enabledPlugins' .claude/settings.json`
-  and `ls .claude/agents 2>/dev/null`
+- **Check:** for Claude Code, `jq '.extraKnownMarketplaces, .enabledPlugins' .claude/settings.json`
+  and `ls .claude/agents 2>/dev/null`. For projects using Codex, inspect
+  the project instructions and any `.codex/` or `.agents/` directories.
 - **Expect:** the standard's marketplace and plugin are named; `.claude/agents/`
-  holds only agents that are the project's own.
+  holds only agents that are the project's own. For Codex, look for
+  [the shared plugin](../../docs/codex.md) in the project instructions or
+  configuration and no local copies of shared prompts. Distinguish project
+  opt-in from installation on an individual machine.
 - **Why:** a copy drifts, and a fixed class of bug then stays fixed in one
   project only.
 

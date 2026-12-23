@@ -132,3 +132,14 @@ checks itself. Use them without asking in these cases:
   that constrains future changes and has rejected alternatives.
 
 Only on the maintainer's request: `security-auditor`.
+
+### Codex
+
+Use [pipeline-agent](skills/pipeline-agent/SKILL.md) for the roles above.
+Supply the trusted standard root and the target separately. For a PR here,
+read the role, profile and skill from the trusted base. Keep the Markdown
+body in `agents/` authoritative. Maintain the matching `.codex/agents/`
+profile when adding or renaming a role. See [ADR-0004](docs/adr/0004-shared-plugin-for-claude-and-codex.md).
+
+For changes to Codex support, run the [Codex checks](docs/codex.md#verification)
+as well as the checks in section 7.
