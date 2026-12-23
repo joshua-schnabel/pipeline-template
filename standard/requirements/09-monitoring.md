@@ -39,6 +39,10 @@ measure daily.
   - the newest push or dispatch run of `ci.yml` or `security.yml` on `dev` or
     `main` that is not green — a cancelled one does not count;
   - a failed newest run of every other scheduled or release workflow;
+  - for a workflow with more than one schedule, a failed newest run of each
+    scheduled job — the weekly lockfile `cargo update` among them — or none
+    in the recent runs. The newest run of the workflow is not enough: a green
+    daily run hides a red weekly one from the same morning;
   - a workflow GitHub disabled for inactivity;
   - a suppression on `dev` expiring within 21 days.
 - **Why:** an edit notifies nobody, a comment does; one issue is read.

@@ -53,13 +53,18 @@ Everything that judges the tree before an image exists. All of it sits behind
 
 ### SRC-07 · MUST · The version gate validates a release version, and never skips
 
-- **Check:** `grep -nA60 "^  version-gate:" $W/ci.yml | grep -nE "if:|base_ref|ref_name|SemVer|Cargo.toml|tag"`
+- **Check:** `grep -nA60 "^  version-gate:" $W/ci.yml | grep -nE "if:|base_ref|ref_name|SemVer|Cargo.toml|tag|release-version"`
+  and `grep -rln "release-version.py" $W/ scripts/`
 - **Expect:** in a release context — a pull request whose base is `main`, or a
-  push to `main` — the top changelog version is valid SemVer, equals
-  `[workspace.package].version`, and is greater than the newest `v*` tag.
-  Elsewhere the job passes without checking. It has no job-level `if:`.
+  push to `main` — the top changelog version is valid SemVer without build
+  metadata, short enough for the image tag with its `-dev` suffix, equals
+  `[workspace.package].version`, and is greater than every `v*` tag by SemVer
+  precedence. Elsewhere the job passes without checking. It has no job-level
+  `if:`. The gate, `release-dispatch.yml` and `auto-release-check.sh` order
+  versions through one script, `scripts/release-version.py`, which CI tests.
 - **Why:** the image is tagged from the changelog while the binary reports the
-  manifest version. And a skipped member fails its gate (`GATE-05`).
+  manifest version. And a skipped member fails its gate (`GATE-05`). `sort -V`
+  is not SemVer precedence (`PIT-40`), and three copies of an ordering drift.
 
 ### SRC-08 · MUST · The version is written by one script, into manifest and lockfile together
 

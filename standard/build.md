@@ -62,7 +62,7 @@ database tag is the one pin left to a human.
 1. Copy `ci.yml` and `security.yml`, `deny.toml`, `.trivyignore.yaml`,
    `.github/tool-pins.env`, and the scripts they call: `changelog-version.sh`,
    `deny-new-advisories.sh`, `cargo-deny-retry.sh`, `trivy-new-findings.sh`,
-   `tool-pins.sh`.
+   `tool-pins.sh`, `release-version.py` and its test, `test-release-version.py`.
 2. Replace the placeholders ([`templates/README.md`](../templates/README.md)).
 3. Rewrite the `integration` job's service setup for the project. Keep its
    shape (`IMG-06`).
