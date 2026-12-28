@@ -21,6 +21,9 @@ to an empty repository becomes its default.
 - Allow merge commits: **on**. Allow squash merging: **on**. Allow rebase
   merging: off.
 - Allow auto-merge: **on**.
+- In your account, not the repository: Settings → Notifications →
+  *Participating, @mentions and custom* → **Email**. An update that waits for
+  you is assigned to you, and this is what turns that into a mail (`DEP-14`).
 - Automatically delete head branches: on.
 
 ```bash

@@ -59,11 +59,11 @@ the step that makes self-maintenance real.
 - **Why:** "nothing to release" is not a failure, and a red run would reach
   the watchdog every week.
 
-### AUTO-07 · SHOULD · The week is ordered: update, cooldown, release
+### AUTO-07 · SHOULD · The week is ordered: update, then release
 
 - **Check:** `grep -rn "cron:" $W/lockfile-maintenance.yml $W/release-dispatch.yml`
-- **Expect:** the lockfile update early in the week, its cooldown check
-  daily, the release late in the week — more than three days after the update.
+- **Expect:** the lockfile update early in the week, the release late in the
+  week, with at least a day for the gates between them.
 - **Why:** the release then carries that week's updates instead of last
   week's.
 
@@ -76,3 +76,25 @@ the step that makes self-maintenance real.
   date the maintainer accepted it.
 - **Why:** it is the widest thing the automation does, and the next maintainer
   should find the decision rather than rediscover the consequence.
+
+### AUTO-09 · MUST · A security fix is released as soon as it is on `dev`
+
+- **Check:** read the workflow of `DEP-15` and `scripts/auto-release-check.sh`.
+- **Expect:** if the published release has a finding of `DEP-15` that `dev` no
+  longer has, the automatic patch release starts then, not on the weekly day.
+  `AUTO-02`, `AUTO-04` and `AUTO-05` hold for it unchanged, and every gate into
+  `main` stays strict. A downloaded binary moved for any other reason waits for
+  the weekly day.
+- **Template:** none yet (2026-12-28, [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)). A project
+  without it reports `FAIL`.
+- **Why:** the weekly day would leave a known hole in the published image while
+  its fix is ready.
+
+### AUTO-10 · MUST · A feature on `dev` does not hold a security fix
+
+- **Check:** read the workflow of `AUTO-09`.
+- **Expect:** if `AUTO-03` would hold the release, it is built from `main` plus
+  the fix alone, and passes the same gates.
+- **Template:** none yet (2026-12-28, [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)). A project
+  without it reports `FAIL`.
+- **Why:** otherwise a fix waits for as long as a feature takes.

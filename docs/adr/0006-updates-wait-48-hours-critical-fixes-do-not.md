@@ -1,12 +1,13 @@
 # ADR-0006 — Updates wait 48 hours and ship themselves; critical fixes do not wait, majors need the maintainer
 
-**Status:** proposed · **Date:** 2026-12-28
+**Status:** accepted · **Date:** 2026-12-28
 
 ## Context
 
-An update waits three days before it is merged unattended
-([D-09](../../standard/principles.md#d-09--a-cooldown-before-every-unattended-merge)),
-and what has been merged is released once a week
+Until this decision an update waited three days before it was merged
+unattended
+([D-09](../../standard/principles.md#d-09--a-48-hour-wait-before-an-unattended-merge-except-for-a-critical-fix)),
+and what had been merged was released once a week
 ([D-11](../../standard/principles.md#d-11--dependency-only-changes-are-released-automatically-weekly)).
 Four things about that do not fit what the maintainer wants:
 
@@ -17,12 +18,15 @@ Four things about that do not fit what the maintainer wants:
   repair none of it.
 - **Nothing distinguishes a critical finding.** Dependabot's security updates
   skip the wait whatever their severity.
-- **Some updates have no automatic route.** Third-party actions and tool pins
-  wait for the maintainer (D-08, D-19), and a binary the Dockerfile downloads
-  is not watched at all.
-- **The lockfile pull request waits in the project,** because `cargo update`
-  had no cooldown of its own when `DEP-10` was written. Since Rust 1.100 Cargo
-  can withhold young releases itself (`registry.global-min-publish-age`).
+- **Some updates have no automatic route.** A third-party action waits for the
+  maintainer even if the one in use has a known hole, and a binary the
+  Dockerfile downloads is not watched at all.
+- **The wait sits in the wrong place.** The lockfile pull request waits in the
+  project, because `cargo update` had no cooldown of its own when `DEP-10` was
+  written; since Rust 1.100 it has one (`registry.global-min-publish-age`).
+  Dependabot's own cooldown does not cover what lands in the lockfile
+  (dependabot-core#16428): on 2026-12-28 a pull request titled thiserror 2.0.24
+  locked 2.0.27, nine hours old, and merged by itself on muninn.io.
 
 ## Decision
 
@@ -30,9 +34,10 @@ Four things about that do not fit what the maintainer wants:
 |---|---|---|---|
 | Fixes a **critical** vulnerability | none | automatic | at once |
 | Fixes any other vulnerability | 48 hours | automatic | at once |
-| Downloaded binary, patch or minor | 48 hours | automatic | at once |
-| Everything else, patch or minor | 48 hours | automatic | weekly |
-| **Major**, whatever it fixes | 48 hours, none if critical | the maintainer | after the merge |
+| Third-party action that fixes a vulnerability, any severity | 48 hours | automatic | at once |
+| Any other third-party action or tool pin | 48 hours | the maintainer | weekly |
+| Everything else, patch or minor, downloaded binaries included | 48 hours | automatic | weekly |
+| **Major**, whatever it fixes | 48 hours, none if critical | the maintainer | weekly, at once if it fixes a vulnerability |
 
 "Automatic" always means: when every gate is green. No gate is relaxed.
 
@@ -40,9 +45,11 @@ Four things about that do not fit what the maintainer wants:
 
 They run from the publication of the new version, not from the pull request. A
 fix that is already older than that when its vulnerability becomes known is
-merged at once. Dependabot and Cargo withhold young releases themselves; the
-project adds no second wait. For Dependabot's security updates, which have no
-cooldown, the merge workflow checks the age.
+merged at once. Cargo withholds young releases itself in the weekly update, and
+Dependabot does for actions and images; the project adds no second wait. For
+Dependabot's crate updates the merge workflow checks the age of every version
+added to the lockfile. A routine one that is too young is left to the weekly
+update.
 
 ### 2. The scan looks for new vulnerabilities, not for new code
 
@@ -74,21 +81,20 @@ as its release notes, and with the bytes downloaded.
 
 If `AUTO-03` would hold the release, it is built from `main` plus the fix alone.
 
-### 6. A major is assigned to the maintainer, and that sends the mail
+### 6. What waits for the maintainer is assigned, and that sends the mail
 
 The pull request is assigned to the repository owner, with a comment that says
-what is needed. GitHub notifies on assignment, by mail if the account is set
-up for it. Majors get a pull request of their own, so one does not hold the
-patch and minor updates grouped with it. The same applies to a fix the gates
-reject. Neither text names an unfixed vulnerability (`MON-05`).
+what kind of decision it needs. GitHub notifies on assignment, by mail if the
+account is set up for it. Majors get a pull request of their own, so one does
+not hold back the patch and minor updates grouped with it. The same applies to
+a fix the gates reject. No text names a vulnerability (`MON-05`).
 
 ## Consequences
 
-- **Third-party actions merge unread.** This reverses part of D-08, and it is
-  the largest risk taken here: they run in jobs that hold the registry token
-  and the app keys, and pinning by SHA does not help when the updater proposes
-  the malicious SHA. What remains is the 48 hours, the split of `CRED-06` and
-  the repository's list of allowed actions.
+- **A third-party action can merge unread, if it fixes a vulnerability.** It
+  runs in jobs that hold the registry token and the app keys. The 48 hours
+  apply at any severity, so a critical one is assigned to the maintainer in the
+  meantime, who can merge it sooner.
 - **A critical fix can be minutes old when it ships.** An attacker who
   publishes a malicious version as the fix gets past the wait. Updating only
   what is affected narrows this and does not close it.
@@ -108,18 +114,20 @@ reject. Neither text names an unfixed vulnerability (`MON-05`).
 
 ### Order of work
 
-Each part is built in a project first and copied here once it ran on its
-`main` ([ADR-0002](0002-templates-are-copies.md)):
+[ADR-0002](0002-templates-are-copies.md) builds a change in a project first.
+The maintainer decided the other order for this one: standard and templates
+first, then the projects.
 
-1. 48 hours everywhere, the wait moved into Cargo, majors apart and assigned.
-2. The three-hourly scan, the severity lookup and the release from `dev`.
-3. The movable pin for downloaded binaries.
-4. The release from `main`.
-5. Third-party actions and tool pins merge by themselves.
+**In the templates with this decision:** 48 hours everywhere, the wait moved
+into Cargo, the age check on Dependabot's crates, majors apart, assignment to
+the maintainer. The scripts were run against muninn.io's lockfiles; the
+workflows have not run in any project yet.
 
-The requirements that change are `DEP-01`, `DEP-02`, `DEP-03`, `DEP-08`,
-`DEP-10`, `DEP-13`, `AUTO-01`, `AUTO-03`, `AUTO-07` and `MON-03`, together with
-D-08, D-09, D-11 and D-19.
+**Requirements only, no template yet:** `DEP-15`, `DEP-17`, `AUTO-09`,
+`AUTO-10`, and in `DEP-03` and `DEP-16` the severity lookup and the third-party
+exception. They need a pipeline to be tried in: the three-hourly check and the
+release from `dev` first, then the pin for downloaded binaries, then the
+release from `main`. Until then a project reports them as `FAIL`.
 
 ### Rejected
 
@@ -128,6 +136,9 @@ D-08, D-09, D-11 and D-19.
 - **Treating an unknown severity as critical.** Many RustSec advisories carry
   none; the exception would become the rule.
 - **Releasing every merge on `dev`.** Every routine bump would be a release.
+- **Third-party actions and tool pins merging by themselves like crates.**
+  Considered and dropped: they run beside credentials, and reading one pull
+  request a month is affordable.
 - **A mail service of its own.** It needs another credential, for something
   GitHub's notifications already do.
 

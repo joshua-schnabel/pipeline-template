@@ -1,19 +1,24 @@
 # DEP — Dependency updates
 
 Three sources of updates, one destination (`dev`), no human for the routine
-case. Decisions:
+case. Everything that waits, waits 48 hours from the publication of the new
+version. Decisions:
 [D-08](../principles.md#d-08--what-is-merged-without-review-and-what-is-not),
-[D-09](../principles.md#d-09--a-cooldown-before-every-unattended-merge),
+[D-09](../principles.md#d-09--a-48-hour-wait-before-an-unattended-merge-except-for-a-critical-fix),
 [D-10](../principles.md#d-10--a-full-cargo-update-beside-dependabot),
 [D-14](../principles.md#d-14--missing-runs-are-dispatched-the-default-branch-stays-the-release-branch),
-[D-19](../principles.md#d-19--tool-pins-dependabot-cannot-see-live-in-a-file-the-maintenance-app-may-change).
+[D-19](../principles.md#d-19--tool-pins-dependabot-cannot-see-live-in-a-file-the-maintenance-app-may-change),
+[D-20](../principles.md#d-20--a-fix-for-a-known-vulnerability-is-released-as-soon-as-it-is-merged),
+[D-21](../principles.md#d-21--a-binary-the-image-downloads-is-a-dependency-like-any-other).
 
 | Source | Covers | Merged by |
 |---|---|---|
 | Dependabot | direct crates, actions, base images | `dependabot-auto-merge.yml` |
-| `lockfile-maintenance.yml` | the whole crate graph | itself, after a cooldown |
+| `lockfile-maintenance.yml` | the whole crate graph | itself; Cargo did the waiting |
 | Dependabot security updates | advisories GitHub knows | retargeted to `dev`, then as above |
 | `tool-pins.yml` | tools and images the workflows install or run | the maintainer |
+| the vulnerability check (`DEP-15`) | what a known vulnerability affects | itself |
+| the binary pins (`DEP-17`) | programs the Dockerfile downloads | itself |
 
 ## Dependabot
 
@@ -21,28 +26,37 @@ case. Decisions:
 
 - **Check:** `grep -nE "package-ecosystem|interval|default-days|^      [a-z-]+:$" .github/dependabot.yml`
 - **Expect:** `cargo` (weekly), `github-actions` (monthly), `docker` (weekly);
-  each with `cooldown: default-days: 3` and one or more `groups`.
+  each with `cooldown: default-days: 2` and one or more `groups`.
 - **Why:** one pull request per ecosystem instead of one per dependency; the
-  cooldown is [D-09](../principles.md#d-09--a-cooldown-before-every-unattended-merge).
+  cooldown is [D-09](../principles.md#d-09--a-48-hour-wait-before-an-unattended-merge-except-for-a-critical-fix).
 
-### DEP-02 · MUST · GitHub Actions updates come in two groups, GitHub's own first
+### DEP-02 · MUST · No major is grouped with updates that merge by themselves, and GitHub's own actions are apart from the rest
 
-- **Check:** `grep -nA6 "groups:" .github/dependabot.yml`
-- **Expect:** under `github-actions`: `github-owned` with patterns
-  `actions/*`, `github/*`, then `third-party` with `*` — in that order.
-- **Why:** a dependency joins the first group whose pattern fits, and the two
-  groups have different merge policies.
+- **Check:** `grep -nA22 "groups:" .github/dependabot.yml`
+- **Expect:** every group holds `update-types: [minor, patch]` — except
+  `third-party` under `github-actions`, which holds every type, has the pattern
+  `*` and excludes `actions/*` and `github/*`. `github-owned` has exactly those
+  two patterns.
+- **Why:** a major in a group holds back everything else in it. The exclusion
+  is needed because a major of GitHub's own actions fits no type of its group
+  and would fall through into the other one.
 
 ### DEP-03 · MUST · The auto-merge policy is the one decided
 
-- **Check:** read `$W/dependabot-auto-merge.yml`; `grep -n "gh pr merge" $W/dependabot-auto-merge.yml`
+- **Check:** read `$W/dependabot-auto-merge.yml`; `grep -nE "gh pr merge|hours|disable-auto" $W/dependabot-auto-merge.yml`
 - **Expect:** `gh pr merge --auto --squash` only when the author is
   `dependabot[bot]`, the base is `dev`, and the update is one of:
-  cargo patch or minor; a base-image update classified patch or minor;
-  a github-actions update in which *every* dependency is `actions/*` or
-  `github/*`. Third-party actions and any group containing a major are left
-  alone.
+  cargo patch or minor in which every crate version added to `Cargo.lock` is at
+  least 48 hours old by the registry's own date; a base-image update classified
+  patch or minor; a github-actions update in which *every* dependency is
+  `actions/*` or `github/*`, patch or minor. A failed age lookup fails the job.
+  An auto-merge enabled for an earlier commit is taken back when the new commit
+  does not qualify. A third-party action that fixes a known vulnerability, 48
+  hours old, belongs to this list and is **not in the template yet**
+  (2026-12-28); until then it is assigned like the others (`DEP-14`).
 - **Why:** [D-08](../principles.md#d-08--what-is-merged-without-review-and-what-is-not).
+  The age is checked because Dependabot's cooldown does not cover what lands in
+  the lockfile (`PIT-46`).
 
 ### DEP-04 · MUST · A base-image update is classified from the Dockerfile's diff
 
@@ -99,22 +113,22 @@ case. Decisions:
 
 ### DEP-09 · MUST · The job that resolves has no key; the job that has the key resolves nothing
 
-- **Check:** `grep -nA10 -E "^  (update|propose|enable|recheck):" $W/lockfile-maintenance.yml | grep -nE "environment:|permissions:|contents:|checkout|rust-toolchain"`
-- **Expect:** `update` and `recheck`: no environment, read-only token,
-  toolchain. `propose` and `enable`: `environment: maintenance`,
-  `permissions: {}`, no checkout, no toolchain.
+- **Check:** `grep -nA10 -E "^  (update|propose):" $W/lockfile-maintenance.yml | grep -nE "environment:|permissions:|contents:|checkout|rust-toolchain"`
+- **Expect:** `update`: no environment, read-only token, toolchain. `propose`:
+  `environment: maintenance`, `permissions: {}`, no checkout, no toolchain.
 - **Why:** `CRED-06`.
 
-### DEP-10 · MUST · The lockfile pull request is merged only after a cooldown and a recheck
+### DEP-10 · MUST · The lockfile update takes no release younger than 48 hours, and moves nothing backwards
 
-- **Check:** `grep -nE "disable-auto|match-head-commit|deny-new-advisories.sh|days" $W/lockfile-maintenance.yml`
-- **Expect:** a daily run enables auto-merge — as the maintenance app, with
-  `--match-head-commit` — only when the proposal's commit is at least three
-  days old and the advisory recheck against current `dev`, yanked crates
-  included, passes. Before the branch is moved to a new commit, auto-merge is
-  disabled.
-- **Why:** `cargo update` has no cooldown of its own. Merging as the app means
-  the merge starts CI on `dev`.
+- **Check:** `grep -nE "MIN_PUBLISH_AGE|cargo --version|Downgrading|held" scripts/update-lockfile.sh`
+  and `grep -nE "update-lockfile.sh|gh pr merge" $W/lockfile-maintenance.yml`
+- **Expect:** `CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE` is 48 hours, set for this
+  update only, and a Cargo too old to know it fails the run. A crate the
+  update would downgrade is held at its locked version. Auto-merge is enabled
+  with the pull request, as the maintenance app, with `--match-head-commit`.
+- **Why:** the wait is Cargo's, so the project adds none of its own. Without the
+  hold, the weekly run takes out a critical fix that was locked early
+  (`PIT-47`). Merging as the app means the merge starts CI on `dev`.
 
 ### DEP-11 · MUST · The lockfile branch is the job's alone
 
@@ -133,18 +147,83 @@ case. Decisions:
   image it runs with `docker run` is read from `.github/tool-pins.env`
   through `scripts/tool-pins.sh get`, which checks it against a strict
   pattern. A weekly `tool-pins.yml` moves each pin forward only — a crate or
-  release after a seven-day cooldown, an image by tag and index digest — in
+  release after 48 hours, an image by tag and index digest — in
   a job with no environment and a read-only token on a checkout of `dev`. A
   second job in `environment: maintenance` with `permissions: {}` and no
   checkout revalidates the file, commits it through the API, checks the
   commit is verified, and opens or refreshes one pull request from
-  `maintenance/tool-pins` into `dev`. Auto-merge is never enabled. The
+  `maintenance/tool-pins` into `dev`, assigned to the repository owner.
+  Auto-merge is never enabled. The
   watchdog treats that pull request like an update pull request.
 - **Why:** Dependabot reads none of these references (PIT-18), so they go
   stale while everything else moves. The file is outside
   `.github/workflows/` because the maintenance app lacks the Workflows
   permission on purpose (D-19). Not merged unattended because each tool is
   third-party code that runs in CI.
+
+## What waits for the maintainer
+
+### DEP-14 · MUST · An update that waits for a decision is assigned to the maintainer
+
+- **Check:** `grep -n "assignees" $W/dependabot-auto-merge.yml $W/tool-pins.yml`
+- **Expect:** a Dependabot pull request into `dev` that is not queued is
+  assigned to the repository owner once, with a comment naming the kind of
+  decision: a third-party action, a major or unclassified update, or a security
+  update younger than 48 hours. A routine crate bump that is only too young is
+  not assigned; the weekly lockfile update brings it. No text names a
+  vulnerability (`MON-05`).
+- **Why:** GitHub notifies an assignee, by mail if the account is set up for
+  it. An open pull request alone notifies nobody who does not watch the
+  repository, and the watchdog reports it only after days.
+
+## Known vulnerabilities and downloaded binaries
+
+### DEP-15 · MUST · A known vulnerability with a fix gets its update within hours
+
+- **Check:** `grep -rnE "cron:" $W/` for the workflow that does it, then read
+  that workflow.
+- **Expect:** every three hours, `dev` and the published release are checked
+  against the current databases: the lockfile against RustSec, the image
+  against Trivy's, fixable critical and high findings. Suppressed findings do
+  not count. If a fixed version exists, only the affected crates, the digest of
+  the same base image tag or the binary's pin is updated. The job split is the
+  one of `DEP-09`. A fix the pipeline may not or cannot make is assigned to the
+  maintainer the same day (`DEP-14`).
+- **Template:** none yet (2026-12-28, [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)). A project
+  without it reports `FAIL`.
+- **Why:** a vulnerability becomes known without a commit, and a scan that only
+  reports repairs nothing.
+
+### DEP-16 · MUST · Only a critical vulnerability lifts the 48 hours, and the severity is looked up
+
+- **Check:** read the workflow of `DEP-15` and `$W/dependabot-auto-merge.yml`.
+- **Expect:** critical is what Trivy or the GitHub Advisory Database calls
+  critical; the higher answer counts. An unknown severity is not critical: the
+  update waits, and the maintainer is told the same day. A failed lookup fails
+  the run. A third-party action waits the 48 hours at any severity. The age is
+  counted from the publication of the fixed version, not from the pull request.
+- **Template:** `dependabot-auto-merge.yml` checks the age of crates only; the
+  severity is not looked up yet (2026-12-28,
+  [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)).
+- **Why:** RustSec alone often carries no severity. On 2026-12-28, 314 of its
+  899 advisories numbered 2025 or 2026 had a CVSS vector.
+
+### DEP-17 · MUST · A binary the image downloads is pinned in one file, and the pipeline moves it
+
+- **Check:** `grep -nE "curl|wget|ADD https?:" Dockerfile`, then search the
+  repository for each version found there.
+- **Expect:** version and checksums are in one file outside
+  `.github/workflows/`, and the Dockerfile, the workflows, the code and the
+  tests read them from there. A scheduled job moves the pin to the newest patch
+  or minor release at least 48 hours old. It does so only if the checksum
+  published beside the download agrees with a second publication by the same
+  project and with the bytes downloaded. The pull request merges by itself when
+  the gates are green; a major is assigned to the maintainer. `N/A` for an
+  image that downloads nothing.
+- **Template:** none yet (2026-12-28, [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)). A project
+  without it reports `FAIL`.
+- **Why:** Dependabot does not read a download address (`PIT-18`). A version
+  repeated in source files would also hold the automatic release (`AUTO-03`).
 
 ## Settings these depend on
 

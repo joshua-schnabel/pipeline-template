@@ -38,8 +38,9 @@ Two branches: `dev` integrates, `main` releases. Every change is a pull
 request, gated by three fan-in checks that are derived from the workflow's own
 structure. The image is built once and the same bytes are scanned, tested and
 published. Dependency updates arrive from Dependabot and a weekly
-`cargo update`, wait out a cooldown, and merge by themselves — except
-third-party actions and major bumps. Every Friday a patch release goes out if
+`cargo update`, wait until a release is 48 hours old, and merge by themselves
+— except third-party actions and major bumps, which are assigned to the
+maintainer. Every Friday a patch release goes out if
 only dependencies moved and everything is green. Secrets live in environments
 that admit protected refs only; writes come from two GitHub Apps with one-hour
 tokens; commits are signed by being created through the API. Daily scans watch
@@ -61,7 +62,7 @@ Most of it does not depend on the language. The parts that do:
 |---|---|---|
 | The source gate: format, lints, tests on stable and beta, MSRV, coverage, `cargo deny` | `GATE-10`, `SRC-01` to `SRC-06`, `SRC-09`, `SRC-12`, `SRC-13`, `DOC-09` (the `.cargo/config.toml` aliases) | `ci.yml` (source stage), `deny.toml`, `deny-new-advisories.sh`, `cargo-deny-retry.sh` |
 | The version stamp, into `Cargo.toml` and `Cargo.lock`, and the version order it is checked against | `SRC-07`, `SRC-08` | `set-workspace-version.sh`, `release-version.py`, `test-release-version.py` |
-| Dependency updates for crates: Dependabot's `cargo` ecosystem, and the weekly `cargo update` held to the MSRV | the `cargo` part of `DEP-01`, `DEP-07` to `DEP-11` | `dependabot.yml` (its `cargo` block), `lockfile-maintenance.yml` |
+| Dependency updates for crates: Dependabot's `cargo` ecosystem, and the weekly `cargo update` held to the MSRV | the `cargo` part of `DEP-01`, `DEP-07` to `DEP-11` | `dependabot.yml` (its `cargo` block), the crate age check in `dependabot-auto-merge.yml`, `lockfile-maintenance.yml`, `update-lockfile.sh` |
 | The daily RustSec advisory check | `MON-01` | `advisories.yml` |
 | The tool pins' lookup for a cargo tool (crates.io); the image pins and the weekly pull request name no language | the `CARGO_LLVM_COV` part of `DEP-13` | `tool-pins.sh`, `tool-pins.env` |
 | The automatic release: what counts as "only dependencies moved" (`Cargo.lock`, `FROM` lines), and the crates its changelog entry lists | `AUTO-03`, `AUTO-05` | `auto-release-check.sh` |

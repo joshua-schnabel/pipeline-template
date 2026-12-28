@@ -28,9 +28,8 @@ measure daily.
 
 - **Check:** `grep -nE "cron|issues: write|watchdog.sh" $W/watchdog.yml`,
   the header comment of `scripts/watchdog.sh`, and
-  `grep -n "newest_job " scripts/watchdog.sh` against
-  `grep -c "cron:" $W/*.yml` — every workflow with more than one `cron:`
-  has a `newest_job` call per scheduled job that the other schedule skips.
+  `grep -c "cron:" $W/*.yml` — a workflow with more than one `cron:` needs a
+  check per scheduled job in the script.
 - **Expect:** daily, after the daily scans. One issue labelled
   `watchdog`, assigned to the repository owner: created at the first problem,
   edited in place, commented on when a new problem appears, closed with
@@ -43,8 +42,8 @@ measure daily.
     `main` that is not green — a cancelled one does not count;
   - a failed newest run of every other scheduled or release workflow;
   - for a workflow with more than one schedule, a failed newest run of each
-    scheduled job — the weekly lockfile `cargo update` among them — or none
-    in the recent runs. The newest run of the workflow is not enough: a green
+    scheduled job, or none in the recent runs. The templates have no such
+    workflow. The newest run of the workflow is not enough: a green
     daily run hides a red weekly one from the same morning (`PIT-44`);
   - a workflow GitHub disabled for inactivity;
   - a suppression on `dev` expiring within 21 days.
@@ -79,7 +78,7 @@ measure daily.
 
 - **Check:** `grep -rn "cron:" $W/`
 - **Expect:** no minute `0`; the scans run before the watchdog; within the
-  week: lockfile update, then its cooldown, then the automatic release.
+  week: lockfile update, then the automatic release.
 - **Why:** runs queued on the hour start late, and the watchdog should report
   this morning's scan, not yesterday's.
 

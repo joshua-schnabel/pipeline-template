@@ -150,28 +150,38 @@ and opens the tool-pin pull request (D-19). (`CRED-19`)
 
 ### D-08 — What is merged without review, and what is not
 
-Patch and minor updates of crates and base images, and all updates of GitHub's
-own actions, merge by themselves. Third-party actions and anything containing a
-major bump wait for the maintainer. (`DEP-03`)
+Patch and minor updates of crates, base images, GitHub's own actions and
+downloaded binaries merge by themselves. A major bump waits for the maintainer,
+whatever it fixes. A third-party action waits too, unless the update fixes a
+known vulnerability. What waits is assigned to the maintainer, because GitHub
+notifies an assignee. (`DEP-03`, `DEP-14`)
 
 - **Why GitHub's own actions:** their publisher is the platform that already
   holds every secret.
 - **Why not third-party actions:** they run inside the jobs that hold
   credentials. SHA pinning is no defence against a malicious *new* release,
-  because the updater proposes its SHA.
+  because the updater proposes its SHA. An action with a known hole is the
+  worse of the two in the same place, hence the exception.
+- **Why not majors:** green gates do not prove that a major changes nothing the
+  tests miss.
 - **Rejected — reviewing everything:** the pull requests sat for weeks, and
   with them the fixes they carried.
 - **Accepted risk:** dependency code reaches the published image with nobody
   having read it.
 
-### D-09 — A cooldown before every unattended merge
+### D-09 — A 48-hour wait before an unattended merge, except for a critical fix
 
-Dependabot proposes a release only after three days; the lockfile pull request
-is merged only once its commit is three days old and a recheck is clean.
-(`DEP-01`, `DEP-10`)
+A release is taken once it has been public for 48 hours. The tool that chooses
+the version does the waiting; the project adds no second wait. A fix for a
+critical vulnerability is taken at once, except in a third-party action, where
+the 48 hours always apply. (`DEP-01`, `DEP-03`, `DEP-10`, `DEP-16`)
 
+- **Decided on 2026-12-28,** three days before that:
+  [ADR-0006](../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md).
 - **Rejected — no wait:** a freshly published malicious release would reach the
   registry within the hour.
+- **Rejected — no wait for any security fix:** most findings are not critical,
+  and an update rushed out for one is the easiest to slip something into.
 - **Rejected — a longer wait:** it delays fixes as much as attacks, and an
   attacker can wait out any fixed period. Only a review closes that hole.
 
@@ -188,7 +198,8 @@ is merged only once its commit is three days old and a recheck is clean.
 ### D-11 — Dependency-only changes are released automatically, weekly
 
 A scheduled run releases a patch when only the lockfile or base-image lines
-changed and everything is green. (`AUTO-01` to `AUTO-06`)
+changed and everything is green. (`AUTO-01` to `AUTO-06`) A fix for a known
+vulnerability does not wait for that day (D-20).
 
 - **Why:** scheduled workflows run from the default branch. Without a release,
   fixes stay on the integration branch and the published image goes stale.
@@ -263,7 +274,8 @@ it for. (`DEP-06`)
 The version of each cargo tool the workflows install and every image they run
 with `docker run` sit in `.github/tool-pins.env`. The workflows read them at
 run time; a weekly job moves them and opens a pull request into the
-integration branch, which the maintainer merges. (`DEP-13`, `IMG-09`)
+integration branch, assigned to the maintainer, who merges it. (`DEP-13`,
+`IMG-09`)
 
 - **Why:** Dependabot does not read a `cargo install --version`, a
   `docker run` image or a `container:` image, so these pins went stale while
@@ -283,3 +295,28 @@ integration branch, which the maintainer merges. (`DEP-13`, `IMG-09`)
 - **Rejected — the Workflows permission for the maintenance app:** the key
   that runs every week would become able to change workflows, which reverses
   D-05's reason for keeping it narrow.
+
+### D-20 — A fix for a known vulnerability is released as soon as it is merged
+
+The integration branch and the published release are checked every three hours
+against the current databases. If a fixed version exists, only what is affected
+is updated, and the release goes out at once instead of on the weekly day. A
+feature on the integration branch does not hold it. (`DEP-15`, `DEP-16`,
+`AUTO-09`, `AUTO-10`)
+
+- **Why:** daily scans reported findings and repaired none, and the weekly
+  release added days to a fix that was ready.
+- **Why checked on a schedule:** a vulnerability becomes known without a commit.
+- **Rejected — releasing on every merge:** every routine bump would be a
+  release.
+
+### D-21 — A binary the image downloads is a dependency like any other
+
+Its version and checksums sit in one file the maintenance app may change, and
+the pipeline moves them. (`DEP-17`)
+
+- **Why:** no updater reads a download address in a Dockerfile, so such a
+  binary stays where it is until somebody remembers it, vulnerabilities
+  included.
+- **Accepted risk:** a minor release can change behaviour. The project's own
+  tests against the binary are what stands in the way.
