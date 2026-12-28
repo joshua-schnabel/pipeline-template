@@ -6,9 +6,12 @@ project's names replaced by placeholders. Nothing here runs in this repository:
 GitHub only executes workflows under a repository's root `.github/workflows/`.
 
 Taken from the origin project's `main` at commit `adf82b1` (2026-12-23). A
-refresh replaces that line with the new commit. The action pins move in between: Dependabot proposes their updates
-once a month ([`.github/dependabot.yml`](../.github/dependabot.yml)), so a pin
-may be newer than that commit.
+refresh replaces that line with the new commit. `scripts/watchdog.sh` and
+`scripts/reopen-changelog.sh` additionally carry one fix each from muninn.io
+(December 2026); a refresh keeps them until the origin project has them too.
+The action pins move in between: Dependabot proposes their updates once a month
+([`.github/dependabot.yml`](../.github/dependabot.yml)), so a pin may be newer
+than that commit.
 
 The order in which to bring them in — and what has to exist before each one can
 work — is [`standard/build.md`](../standard/build.md). Copying everything at

@@ -151,6 +151,13 @@ report `cmd | grep -q` as SC2337, so it turns the lint red as well. Use a
 here-string (`grep -q … <<< "$out"`), a test of the output
 (`[ -n "$(cmd)" ]`) or `sed -n 1p`, which reads to the end. → `MON-10`
 
+**PIT-45 — `grep` answers 1 for "no match", in every place of a pipe.** Under
+pipefail each `grep` in `grep … | grep …` can fail the pipe on its own.
+Allowing "no match" for the first one is not enough: the second then reads
+empty input and answers 1 as well. The watchdog stopped that way on the best
+state there is, a suppression file with no dated entry left. Let one `grep`
+decide, and take the value apart with `sed`. → `MON-10`
+
 ## Releases and registries
 
 **PIT-32 — With immutable releases, an upload after publishing is refused.**

@@ -110,4 +110,5 @@ measure daily.
 - **Why:** the watchdog sees red runs only. A failed `cargo update` behind a
   `tee` once reported "nothing to propose", green, and a lockfile that stops
   moving says nothing (PIT-38). The opposite also happens: `| head -1` under
-  pipefail turns a normal run red at random (PIT-39).
+  pipefail turns a normal run red at random (PIT-39), and a second `grep` in a
+  pipe turns it red whenever the first finds nothing (PIT-45).
