@@ -170,9 +170,6 @@ Dependabot proposes a release only after three days; the lockfile pull request
 is merged only once its commit is three days old and a recheck is clean.
 (`DEP-01`, `DEP-10`)
 
-- **Exception — security updates:** Dependabot does not apply the cooldown to
-  them, so one that `DEP-03` admits merges as soon as the gates are green. A
-  known vulnerability outweighs the risk the wait lowers.
 - **Rejected — no wait:** a freshly published malicious release would reach the
   registry within the hour.
 - **Rejected — a longer wait:** it delays fixes as much as attacks, and an
