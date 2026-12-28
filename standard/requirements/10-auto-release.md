@@ -43,16 +43,14 @@ the step that makes self-maintenance real.
 - **Why:** green for an older commit says nothing about what would be
   released. This is what `DEP-06` exists to make true.
 
-### AUTO-05 · MUST · It is a patch, or a minor for a moved binary, and it writes its own changelog entry
+### AUTO-05 · MUST · It is always a patch, and it writes its own changelog entry
 
-- **Check:** `grep -nE "Dependencies updated|bump=" scripts/auto-release-check.sh`
-- **Expect:** bump `patch`; `minor` only if a binary of `DEP-17` moved and the
-  project's versioning policy asks for it. Never `major`. An entry under `### Changed` listing the crates
+- **Check:** `grep -n "Dependencies updated" scripts/auto-release-check.sh`
+- **Expect:** bump `patch`; an entry under `### Changed` listing the crates
   that moved (old → new, the workspace's own crates left out), the base
   images and the binaries of `DEP-17`.
-- **Why:** a release that documents nothing is refused (`REL-14`), and a
-  larger bump is a promise only the maintainer makes. The exception is one: a
-  new binary can change what users see, and calling that a patch would be wrong.
+- **Why:** a release that documents nothing is refused (`REL-14`), and a minor
+  or major is a promise only the maintainer makes.
 
 ### AUTO-06 · MUST · When it does not release, it says why and ends green
 

@@ -128,8 +128,7 @@ the maintainer. The scripts were run against muninn.io's lockfiles; the
 workflows have not run in any project yet.
 
 **Added since, built in muninn.io:** `DEP-15`, `DEP-17` and `AUTO-09`, with the
-severity lookup of `DEP-16` for them. A release that carries a moved binary is a
-minor one where the project's versioning policy says so (`AUTO-05`). The list below is the state at the decision.
+severity lookup of `DEP-16` for them. The list below is the state at the decision.
 
 **Requirements only, no template yet:** `DEP-15`, `DEP-17`, `AUTO-09`,
 `AUTO-10`, and in part `DEP-03`, `DEP-16` and `AUTO-03`: the severity lookup, the
