@@ -79,8 +79,11 @@ Settings → Environments. Four, none with required reviewers.
 
 - A private key is the whole `.pem`, `BEGIN` and `END` lines included.
 - The release app's key is stored **twice**; rotating it is two updates.
-- `DOCKERHUB_TOKEN` is a Docker Hub **access token**, not the password, scoped
-  to this image's repository with read, write and **delete**.
+- `DOCKERHUB_TOKEN` is a Docker Hub **access token**, not the password, with
+  read, write and **delete**. Create one for this project alone. Only an
+  organization access token (paid plan) can be limited to this image's
+  repository, so do that if you have one. A personal access token reaches every
+  repository of the account; say so in the pipeline document (`SET-07`).
 
 ```bash
 gh secret set DOCKERHUB_TOKEN -R "$R" --env registry            # paste when asked
