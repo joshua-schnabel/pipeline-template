@@ -4,7 +4,9 @@
 # No workflow reads it. Everything here is public information: names, never
 # secrets. The format is specified in standard/profile.md.
 
-# The tag or commit of pipeline-template this project was last audited against.
+# The commit of pipeline-template this project was last synced with and audited
+# against. A sync (standard/sync.md) moves it; DOC-10 fails when it is more than
+# 30 days behind main.
 standard: "<tag-or-commit>"
 
 image:

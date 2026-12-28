@@ -17,6 +17,7 @@ that has never seen either project.
 | **Build** the pipeline in a project | [`standard/build.md`](standard/build.md) | skill `pipeline-build` |
 | **Audit** a pipeline against the standard | [`standard/audit.md`](standard/audit.md) | skill `pipeline-audit` |
 | Set up what only the maintainer can | [`standard/setup.md`](standard/setup.md) | — |
+| **Sync** a project with changes to the standard | [`standard/sync.md`](standard/sync.md) | skill `pipeline-sync` |
 | Watch a release through | [`standard/requirements/05-release.md`](standard/requirements/05-release.md) | skill `release-watch` |
 
 ## Layout
@@ -26,7 +27,7 @@ that has never seen either project.
 | [`standard/`](standard/) | The specification: principles, decisions, the numbered requirements, pitfalls, setup, build order, audit procedure. Plain Markdown, no tool assumed. |
 | [`templates/`](templates/) | Workflows, scripts, rulesets and configuration to copy into a project. |
 | [`agents/`](agents/) | Subagents that audit, verify and review. Reviews only report findings. The ADR writer can create one decision record. |
-| [`skills/`](skills/) | Build or audit a pipeline, watch a release or delegate a named review. |
+| [`skills/`](skills/) | Build, audit or sync a pipeline, watch a release or delegate a named review. |
 | [`docs/adr/`](docs/adr/) | Decisions about this repository itself. |
 | [`.codex/`](.codex/) | Codex role profiles and command rules for this trusted checkout. |
 | `.claude-plugin/` | The manifests that make the repository installable as a Claude Code plugin. |
@@ -146,6 +147,7 @@ The shared roles use that profile to resolve names in the target project.
 | [`pipeline-agent`](skills/pipeline-agent/SKILL.md) | run a named pipeline role in Codex |
 | [`pipeline-build`](skills/pipeline-build/SKILL.md) | a project should get the pipeline, or one of its parts |
 | [`pipeline-audit`](skills/pipeline-audit/SKILL.md) | a pipeline should be checked against the standard |
+| [`pipeline-sync`](skills/pipeline-sync/SKILL.md) | after a release, or when the project's `standard:` marker is a month behind (`DOC-10`) |
 | [`release-watch`](skills/release-watch/SKILL.md) | a release is running and should be followed to the verified Release |
 
 ## What an agent never does here or in a project

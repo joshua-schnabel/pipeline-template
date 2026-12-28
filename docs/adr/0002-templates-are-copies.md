@@ -29,7 +29,8 @@ file equality.
 - **Drift is expected, and the audit is what bounds it.** A fix made in one
   project does not reach the other by itself. The route is: fix in a project,
   copy to `templates/` once it has run on that project's `main`, audit the
-  other project, port the difference.
+  other project, port the difference. The way back, from here into the
+  projects, is [ADR-0007](0007-projects-pull-the-standard.md).
 - **Templates lag the origin project.** They are refreshed deliberately, and
   each refresh says which commit it was taken from. The one exception is the
   action pins: Dependabot moves them monthly, with a cooldown longer than one

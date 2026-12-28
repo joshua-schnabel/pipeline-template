@@ -16,7 +16,7 @@ The template to fill in is [`templates/pipeline-profile.yml`](../templates/pipel
 
 | Key | Type | Meaning |
 |---|---|---|
-| `standard` | string | Tag or commit of the standard the project was last audited against |
+| `standard` | string | Commit of the standard the project was last synced with and audited against; [`sync.md`](sync.md) moves it |
 | `image.name` | string | Image name without namespace; also the SBOM asset's prefix |
 | `image.title` | string | The image's `org.opencontainers.image.title` |
 | `image.description` | string | The image's `org.opencontainers.image.description`, one line |
