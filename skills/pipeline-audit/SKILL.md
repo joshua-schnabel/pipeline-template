@@ -30,7 +30,8 @@ and that copy is the authority.
    missing profile is a finding (`DOC-01`), not a reason to stop.
 4. **Run the checks.** Two halves, which do not overlap:
    - the files — every requirement that reads the tree;
-   - the settings — every requirement that reads the GitHub API.
+   - the settings — every requirement that reads the project's settings
+     through the GitHub API.
 
    Which requirement belongs to which half is in
    [`references/scope.md`](references/scope.md). If subagents are available

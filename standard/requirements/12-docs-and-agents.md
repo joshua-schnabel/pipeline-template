@@ -94,22 +94,24 @@ are told, and what they are kept from, is part of the pipeline.
 
 ### DOC-10 · SHOULD · The project has synced with the standard within 30 days
 
-- **Check:** the standard's repository `R` is the `repository` in the plugin
-  manifest; `B` is `standard:` in the profile.
+- **Check:** `R` is the standard's repository as `owner/name` — the
+  `repository` in the plugin manifest without `https://github.com/`
+  ([`../sync.md`](../sync.md#when) shows how); `B` is `standard:` in the
+  profile.
   `gh api "repos/$R/compare/$B...main" -q '"\(.status) \(.ahead_by) \(.commits[0].commit.committer.date)"'`
   — a public API call, no token rights needed.
 - **Expect:** `identical`, or `ahead` with the date of the oldest commit the
   project has not synced less than 30 days before the audit. `diverged`,
   `behind` or an error means the marker names no commit on `main`: `FAIL`.
-- **Why:** fixes travel from the projects into the standard by themselves;
-  nothing carries them back except a sync ([`../sync.md`](../sync.md),
+- **Why:** fixes are copied from the projects into the standard as they
+  happen; nothing carries them back into a project except a sync ([`../sync.md`](../sync.md),
   [ADR-0007](../../docs/adr/0007-projects-pull-the-standard.md)).
 
 ### DOC-11 · SHOULD · The agent rules say when to sync
 
 - **Check:** `grep -niE "pipeline-sync|sync\.md" AGENTS.md CLAUDE.md 2>/dev/null`
 - **Expect:** a rule that names the sync and its triggers — after every
-  release, and when `DOC-10` would fail. [`../sync.md`](../sync.md#when) has a
+  release, when `DOC-10` would fail, and on the maintainer's word. [`../sync.md`](../sync.md#when) has a
   paragraph to adapt.
 - **Why:** an agent runs a sync only when something tells it to. The rules are
   what every session reads.

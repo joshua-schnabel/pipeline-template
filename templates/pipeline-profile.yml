@@ -7,7 +7,7 @@
 # The commit of pipeline-template this project was last synced with and audited
 # against. A sync (standard/sync.md) moves it; DOC-10 fails when it is more than
 # 30 days behind main.
-standard: "<tag-or-commit>"
+standard: "<commit>"
 
 image:
   name: "<image>"                      # __IMAGE_NAME__ in the templates

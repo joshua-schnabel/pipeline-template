@@ -47,10 +47,11 @@ marker does not name a commit on `main`; report it instead of guessing one.
 The project's agent rules say this in their own words (`DOC-11`). A paragraph
 that does:
 
-> **Pipeline standard.** After every release, and whenever
+> **Pipeline standard.** After every release, whenever
 > `.github/pipeline-profile.yml`'s `standard:` is more than 30 days behind
-> pipeline-template's `main`, run the `pipeline-sync` skill. It proposes one
-> pull request and moves the marker.
+> pipeline-template's `main`, and when the maintainer says the standard
+> changed, run the `pipeline-sync` skill. It proposes one pull request and
+> moves the marker.
 
 ## Procedure
 
@@ -68,34 +69,55 @@ that does:
 
    ```bash
    gh api "repos/$R/compare/$B...$T" -q '.commits[] | .sha[:7] + " " + (.commit.message | split("\n")[0])'
-   git -C <clone> diff --stat "$B" "$T" -- standard templates
+   git -C <clone> diff --stat "$B" "$T" -- standard templates docs
    ```
 
    Read each commit message: they say why, and whether the change was taken
    from a project.
-5. **Sort every change into one of four kinds**, and handle each:
+5. **Sort every change into one of these kinds**, and handle each:
 
    | Kind | Where | What to do |
    |---|---|---|
    | requirement | `standard/requirements/` | run the check of each added or changed requirement against the project; a `FAIL` is work for step 6 or an open item |
    | template | `templates/` | port it, step 6 |
    | maintainer step | `standard/setup.md` | do nothing; list the new step for the maintainer, as [`build.md`](build.md) does |
-   | background | `principles.md`, `pitfalls.md`, `build.md`, `docs/adr/` | read it; it acts only through a requirement or a template |
+   | profile | `standard/profile.md` | a new key: add it to the project's profile with the project's value |
+   | background | `principles.md`, `pitfalls.md`, `build.md`, `audit.md`, `sync.md`, `standard/README.md`, `docs/` | read it; it acts only through a requirement or a template. A change to `sync.md` itself applies from the next sync |
 
    A requirement that is now *withdrawn* stops being checked. A deviation in
    the profile whose requirement changed is read again: if the change makes it
    unnecessary, delete it in the same pull request
    ([`profile.md`](profile.md#deviations)).
 6. **Port template changes, hunk by hunk.**
-   - First check whether the project already has the hunk. A template fix
-     that was taken *from* this project is already there; grep for its added
-     lines and move on.
-   - Otherwise apply it to the project's file. The templates' paths are the
-     project's paths under `templates/` — `git diff "$B" "$T" -- templates/ |
-     git apply -p2 --reject` in the project, then read every result and every
-     `.rej` file, and delete the `.rej` files. A hunk
-     whose context holds a placeholder will not apply; port it by hand, with
-     the names from the profile.
+   - First check whether the project already has the change. A template fix
+     that was taken *from* this project is already there. For a file at the
+     same path (below), `git apply -p2 --check -R <patch>` succeeding in the
+     project means every hunk is present; otherwise grep for a hunk's added
+     lines. Present: move on.
+   - Otherwise find the file's destination in the table *What goes where* of
+     [`templates/README.md`](../templates/README.md). Not every template is
+     copied to the same path, and some are not copied at all:
+     - **same path under `templates/`** — workflows, `dependabot.yml`,
+       `tool-pins.env`, scripts, `deny.toml`, `.trivyignore.yaml`,
+       `.gitattributes`: take one file's diff from the clone and apply it in
+       the project,
+
+       ```bash
+       git -C <clone> diff "$B" "$T" -- templates/<path> > <scratch>/<name>.patch
+       git apply -p2 --reject <scratch>/<name>.patch   # in the project
+       ```
+
+       one file at a time. A non-zero exit means something did not apply:
+       read the message as well as any `.rej` file, port the rest by hand,
+       and delete the `.rej` files. A hunk whose context holds a placeholder
+       will not apply; port it by hand, with the names from the profile;
+     - **`.claude/settings.json`** — merge by hand into the project's file;
+       keep its `deny` block whole;
+     - **`pipeline-profile.yml`** — a new key is added to the project's
+       `.github/pipeline-profile.yml` with the project's value;
+     - **`rulesets/*.json`** — not in the project; a change is a maintainer
+       step;
+     - **`templates/README.md`** — background.
    - A project file that differs from the template on purpose (its own
      integration job, a recorded deviation) keeps its difference. Port the
      intent, not the bytes.

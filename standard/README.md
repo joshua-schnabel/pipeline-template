@@ -9,7 +9,7 @@ It is written for an agent that has never seen the projects it came from. Plain
 Markdown, no tool assumed: every check is a shell command or a file and key to
 look at.
 
-## Two uses
+## Three uses
 
 | You want to | Start at |
 |---|---|
