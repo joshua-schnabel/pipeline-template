@@ -55,7 +55,7 @@ hours later.
 
 ### 2. The scan looks for new vulnerabilities, not for new code
 
-Every three hours, `dev` and the published release are checked against the
+Every 12 hours, `dev` and the published release are checked against the
 current databases: the lockfile against RustSec, the image against Trivy's. A
 vulnerability published this morning against a version shipped months ago is
 found although nothing in the project changed. If a fixed version exists, only
@@ -130,7 +130,7 @@ workflows have not run in any project yet.
 **Requirements only, no template yet:** `DEP-15`, `DEP-17`, `AUTO-09`,
 `AUTO-10`, and in part `DEP-03`, `DEP-16` and `AUTO-03`: the severity lookup, the
 third-party exception, the age of a security update of GitHub's own actions,
-and a release for a moved binary pin. They need a pipeline to be tried in: the three-hourly check and the
+and a release for a moved binary pin. They need a pipeline to be tried in: the twice-daily check and the
 release from `dev` first, then the pin for downloaded binaries, then the
 release from `main`. Until then a project reports them as `FAIL`.
 

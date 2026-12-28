@@ -181,11 +181,11 @@ version. Decisions:
 
 ## Known vulnerabilities and downloaded binaries
 
-### DEP-15 · MUST · A known vulnerability with a fix gets its update within hours
+### DEP-15 · MUST · A known vulnerability with a fix gets its update within half a day
 
 - **Check:** `grep -rnE "cron:" $W/` for the workflow that does it, then read
   that workflow.
-- **Expect:** every three hours, `dev` and the published release are checked
+- **Expect:** every 12 hours, `dev` and the published release are checked
   against the current databases: the lockfile against RustSec, the image
   against Trivy's, fixable critical and high findings. Suppressed findings do
   not count. If a fixed version exists, only the affected crates, the digest of

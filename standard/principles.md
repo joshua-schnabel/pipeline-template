@@ -299,7 +299,7 @@ integration branch, assigned to the maintainer, who merges it. (`DEP-13`,
 
 ### D-20 — A fix for a known vulnerability is released as soon as it is merged
 
-The integration branch and the published release are checked every three hours
+The integration branch and the published release are checked every 12 hours
 against the current databases. If a fixed version exists, only what is affected
 is updated, and the release goes out at once instead of on the weekly day. A
 feature on the integration branch does not hold it. (`DEP-15`, `DEP-16`,
