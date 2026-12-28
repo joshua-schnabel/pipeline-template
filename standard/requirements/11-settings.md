@@ -66,13 +66,21 @@ that belong to one area are listed there and only referenced here.
 - **Why:** a package defaults to private; the daily image scan and every
   operator read the mirror without a login.
 
-### SET-07 · MUST · The registry credential is an access token scoped to this repository
+### SET-07 · MUST · The registry credential is an access token of this pipeline's own, as narrow as the registry allows
 
-- **Check:** the maintainer confirms; an auditor reports `UNCLEAR`.
+- **Check:** the maintainer confirms; an auditor reports `UNCLEAR`. Then read
+  what the project's pipeline document says about the token's reach.
 - **Expect:** a Docker Hub access token — not the account password — with
-  read, write and delete on this image's repository only.
-- **Why:** delete is needed for the staging tags; anything wider is reach the
-  pipeline does not use.
+  read, write and delete, used by no other project. An organization access
+  token is limited to this image's repository. A personal access token cannot
+  be: it reaches every repository of the account, and the pipeline document
+  says so.
+- **Why:** delete is needed for the staging tags. Docker Hub limits only
+  organization access tokens to repositories, and those need a paid plan. With
+  a personal one, a stolen token can overwrite or delete the account's other
+  images, so the reach is written down, and a token of its own can be revoked
+  without stopping another project. `CRED-02` keeps it away from every ref but
+  `dev` and `main`; `SIG-04` makes an image pushed with it recognisable.
 
 ### SET-08 · SHOULD · No setting the pipeline does not use is left open
 
