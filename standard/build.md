@@ -121,12 +121,13 @@ ruleset).
 
 1. Copy `lockfile-maintenance.yml`, `update-lockfile.sh`, `tool-pins.yml`, `advisories.yml`,
    `image-scan.yml`, `watchdog.yml` and `watchdog.sh`, `security-updates.yml`,
-   `security-release.yml` and the three `security-*.sh`.
+   `security-release.yml` and the three `security-*.sh`, `binary-pins.env`, and, if
+   the image downloads a program, `binary-pins.yml` and `binary-pins.sh`.
 2. Release once more. Schedules run the default branch's copy, so these
    workflows do nothing until a release contains them.
 
-*Verify:* `MON-*`, `AUTO-*`, `DEP-08` to `DEP-11`, `DEP-13` to `DEP-15`. `DEP-17` and `AUTO-10` have no template yet, `DEP-03`,
-`DEP-16` and `AUTO-03` only in part. Start each scheduled
+*Verify:* `MON-*`, `AUTO-*`, `DEP-08` to `DEP-11`, `DEP-13` to `DEP-15`,
+`DEP-17`. `AUTO-10` has no template yet, `DEP-03` and `DEP-16` only in part. Start each scheduled
 workflow once by hand on `main` and read its run.
 
 ## 8. Documentation

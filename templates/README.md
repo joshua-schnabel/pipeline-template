@@ -22,7 +22,8 @@ schedule yet: `update-lockfile.sh`,
 check for a second schedule. A refresh from the origin
 project must not undo it.
 
-`security-updates.yml`, `security-release.yml`, the three `security-*.sh`, and
+`security-updates.yml`, `security-release.yml`, the three `security-*.sh`,
+`binary-pins.env`, `binary-pins.yml`, `binary-pins.sh`, `fetch-telegraf.sh`, and
 what belongs to them in `dev-catchup.yml`, `release-dispatch.yml`,
 `auto-release-check.sh` and `watchdog.sh` come from muninn.io (December 2026).
 They have not run on a schedule yet.
@@ -38,6 +39,7 @@ read than the build order does.
 |---|---|---|
 | `.github/workflows/*.yml` | `.github/workflows/` | placeholders; the `integration` job in `ci.yml` |
 | `.github/dependabot.yml` | `.github/dependabot.yml` | ecosystems the project does not have |
+| `binary-pins.env` | repository root | the programs the image downloads; comments only if there are none |
 | `.github/tool-pins.env` | `.github/tool-pins.env` | nothing; `tool-pins.yml` moves the values |
 | `scripts/*.sh`, `scripts/*.py` | `scripts/` | `__CRATE_PREFIX__` in `auto-release-check.sh` |
 | `deny.toml` | `deny.toml` | the licence allow-list, the banned crates |
@@ -84,7 +86,7 @@ were:
   valid image reference. The others would pass silently — the `grep` above is
   the only thing that catches them.
 
-Two places are marked `# TEMPLATE:` instead of carrying a placeholder, because
+The binary pin files and two more places are marked `# TEMPLATE:` instead of carrying a placeholder, because
 they need rewriting rather than a name: the `integration` job in `ci.yml`, and
 the operating advice in `release.yml`'s release notes.
 

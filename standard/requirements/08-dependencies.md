@@ -18,7 +18,7 @@ version. Decisions:
 | Dependabot security updates | advisories GitHub knows | retargeted to `dev`, then as above |
 | `tool-pins.yml` | tools and images the workflows install or run | the maintainer |
 | `security-updates.yml` | what a known vulnerability affects | itself |
-| the binary pins (`DEP-17`) | programs the Dockerfile downloads | itself |
+| `binary-pins.yml` | programs the Dockerfile downloads | itself |
 
 ## Dependabot
 
@@ -220,15 +220,16 @@ version. Decisions:
 - **Check:** `grep -nE "curl|wget|ADD https?:" Dockerfile`, then search the
   repository for each version found there.
 - **Expect:** version and checksums are in one file outside
-  `.github/workflows/`, and the Dockerfile, the workflows, the code and the
+  `.github/workflows/` (`binary-pins.env`), and the Dockerfile, the workflows, the code and the
   tests read them from there. A scheduled job moves the pin to the newest patch
   or minor release at least 48 hours old. It does so only if the checksum
   published beside the download agrees with a second publication by the same
   project and with the bytes downloaded. The pull request merges by itself when
   the gates are green; a major is assigned to the maintainer. `N/A` for an
   image that downloads nothing.
-- **Template:** none yet (2026-12-28, [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)). A project
-  without it reports `FAIL`.
+- **Template:** `binary-pins.env`, `binary-pins.sh`, `binary-pins.yml` and
+  `fetch-telegraf.sh`, written for muninn.io's Telegraf. The workflow has not run
+  on a schedule there yet (2026-12-29).
 - **Why:** Dependabot does not read a download address (`PIT-18`). A version
   repeated in source files would also hold the automatic release (`AUTO-03`).
 
