@@ -106,7 +106,7 @@ Everything that judges the tree before an image exists. All of it sits behind
 ### SRC-12 · SHOULD · Fetching the advisory database is retried
 
 - **Check:** `grep -n "cargo-deny-retry.sh\|cargo deny" $W/ci.yml $W/advisories.yml scripts/deny-new-advisories.sh`
-  and `grep -n "timeout-minutes" $W/ci.yml $W/advisories.yml $W/lockfile-maintenance.yml`
+  and `grep -n "timeout-minutes" $W/ci.yml $W/advisories.yml`
 - **Expect:** every advisories check whose result counts runs through
   `scripts/cargo-deny-retry.sh` (the report-only reruns after a failure, with
   `|| true`, may call `cargo deny` directly): a time limit per attempt, a new attempt only

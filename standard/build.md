@@ -119,12 +119,14 @@ ruleset).
 
 ## 7. Unattended operation
 
-1. Copy `lockfile-maintenance.yml`, `tool-pins.yml`, `advisories.yml`,
+1. Copy `lockfile-maintenance.yml`, `update-lockfile.sh`, `tool-pins.yml`, `advisories.yml`,
    `image-scan.yml`, `watchdog.yml` and `watchdog.sh`.
 2. Release once more. Schedules run the default branch's copy, so these
    workflows do nothing until a release contains them.
 
-*Verify:* `MON-*`, `AUTO-*`, `DEP-08` to `DEP-11`, `DEP-13`. Start each scheduled
+*Verify:* `MON-*`, `AUTO-*`, `DEP-08` to `DEP-11`, `DEP-13`, `DEP-14`.
+`DEP-15`, `DEP-17`, `AUTO-09` and `AUTO-10` have no template yet, `DEP-03`,
+`DEP-16` and `AUTO-03` only in part. Start each scheduled
 workflow once by hand on `main` and read its run.
 
 ## 8. Documentation

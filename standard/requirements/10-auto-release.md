@@ -24,12 +24,14 @@ the step that makes self-maintenance real.
 ### AUTO-03 · MUST · Only dependency changes are released automatically
 
 - **Check:** read `scripts/auto-release-check.sh`.
-- **Expect:** since the newest tag, `Cargo.lock` or the Dockerfile's `FROM`
-  lines changed on `dev`, and **every other** changed file is on an allow-list
+- **Expect:** since the newest tag, `Cargo.lock`, the Dockerfile's `FROM`
+  lines or the binary pins of `DEP-17` changed on `dev`, and **every other** changed file is on an allow-list
   of things that do not ship: the changelog, documentation, Markdown,
   `.github/`, `.claude/`, `scripts/`. A rename counts as delete plus add.
   Source, any `Cargo.toml`, configuration, `.cargo/`, the suppression files or
   any other Dockerfile line stop it.
+- **Template:** the script does not know the binary pins yet (2026-12-28,
+  [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)).
 - **Why:** those are decisions. An allow-list fails safe when a new kind of
   file appears. For example, a new `.codex/` configuration file falls
   outside this list and holds the automatic release.
@@ -47,8 +49,8 @@ the step that makes self-maintenance real.
 
 - **Check:** `grep -n "Dependencies updated" scripts/auto-release-check.sh`
 - **Expect:** bump `patch`; an entry under `### Changed` listing the crates
-  that moved (old → new, the workspace's own crates left out) and the base
-  images.
+  that moved (old → new, the workspace's own crates left out), the base
+  images and the binaries of `DEP-17`.
 - **Why:** a release that documents nothing is refused (`REL-14`), and a minor
   or major is a promise only the maintainer makes.
 
@@ -59,11 +61,11 @@ the step that makes self-maintenance real.
 - **Why:** "nothing to release" is not a failure, and a red run would reach
   the watchdog every week.
 
-### AUTO-07 · SHOULD · The week is ordered: update, cooldown, release
+### AUTO-07 · SHOULD · The week is ordered: update, then release
 
 - **Check:** `grep -rn "cron:" $W/lockfile-maintenance.yml $W/release-dispatch.yml`
-- **Expect:** the lockfile update early in the week, its cooldown check
-  daily, the release late in the week — more than three days after the update.
+- **Expect:** the lockfile update early in the week, the release late in the
+  week, with at least a day for the gates between them.
 - **Why:** the release then carries that week's updates instead of last
   week's.
 
@@ -76,3 +78,25 @@ the step that makes self-maintenance real.
   date the maintainer accepted it.
 - **Why:** it is the widest thing the automation does, and the next maintainer
   should find the decision rather than rediscover the consequence.
+
+### AUTO-09 · MUST · A security fix is released as soon as it is on `dev`
+
+- **Check:** read the workflow of `DEP-15` and `scripts/auto-release-check.sh`.
+- **Expect:** if the published release has a finding of `DEP-15` that `dev` no
+  longer has, the automatic patch release starts then, not on the weekly day.
+  `AUTO-02`, `AUTO-04` and `AUTO-05` hold for it unchanged, and every gate into
+  `main` stays strict. A downloaded binary moved for any other reason waits for
+  the weekly day.
+- **Template:** none yet (2026-12-28, [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)). A project
+  without it reports `FAIL`.
+- **Why:** the weekly day would leave a known hole in the published image while
+  its fix is ready.
+
+### AUTO-10 · MUST · A feature on `dev` does not hold a security fix
+
+- **Check:** read the workflow of `AUTO-09`.
+- **Expect:** if `AUTO-03` would hold the release, it is built from `main` plus
+  the fix alone, and passes the same gates.
+- **Template:** none yet (2026-12-28, [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)). A project
+  without it reports `FAIL`.
+- **Why:** otherwise a fix waits for as long as a feature takes.

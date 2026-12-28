@@ -21,6 +21,9 @@ to an empty repository becomes its default.
 - Allow merge commits: **on**. Allow squash merging: **on**. Allow rebase
   merging: off.
 - Allow auto-merge: **on**.
+- In your account, not the repository: Settings → Notifications →
+  *Participating, @mentions and custom* → **Email**. An update that waits for
+  you is assigned to you, and this is what turns that into a mail (`DEP-14`).
 - Automatically delete head branches: on.
 
 ```bash
@@ -160,8 +163,8 @@ pipeline, and needs these settings all the same:
 
 | Event | Why a person |
 |---|---|
-| A third-party action update | it runs beside credentials |
-| A major bump in any group | it can break the build or the product |
+| A third-party action update, unless it fixes a known vulnerability | it runs beside credentials |
+| Any major bump | it can break the build or the product |
 | A minor or major release | the version is a promise to operators |
 | A suppression nearing its expiry | extending it needs a new argument |
 | A base image moving to another distribution release | not a routine rebuild |
