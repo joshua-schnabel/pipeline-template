@@ -14,12 +14,18 @@ The action pins move in between: Dependabot proposes their updates once a month
 than that commit.
 
 The update policy of [ADR-0006](../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)
-was written here first and has not run in a project yet: `update-lockfile.sh`,
+was written here first; muninn.io is adopting it, and none of it has run on a
+schedule yet: `update-lockfile.sh`,
 `lockfile-maintenance.yml`, the age check and assignment in
 `dependabot-auto-merge.yml` and `tool-pins.yml`, the groups and the cooldown in
 `dependabot.yml`, the 48 hours in `tool-pins.sh`, and `watchdog.sh` without its
 check for a second schedule. A refresh from the origin
 project must not undo it.
+
+`security-updates.yml`, `security-release.yml`, the three `security-*.sh`, and
+what belongs to them in `dev-catchup.yml`, `release-dispatch.yml`,
+`auto-release-check.sh` and `watchdog.sh` come from muninn.io (December 2026).
+They have not run on a schedule yet.
 
 The order in which to bring them in — and what has to exist before each one can
 work — is [`standard/build.md`](../standard/build.md). Copying everything at
@@ -53,7 +59,7 @@ afterwards.
 
 | Placeholder | Meaning | Where |
 |---|---|---|
-| `__IMAGE_NAME__` | the image's name on both registries, without the namespace; also the prefix of the SBOM asset | `ci.yml`, `release.yml`, `image-scan.yml` |
+| `__IMAGE_NAME__` | the image's name on both registries, without the namespace; also the prefix of the SBOM asset | `ci.yml`, `release.yml`, `image-scan.yml`, `security-updates.yml`, `security-release.yml` |
 | `__PROJECT_TITLE__` | the `org.opencontainers.image.title` label | `ci.yml` |
 | `__IMAGE_DESCRIPTION__` | the `org.opencontainers.image.description` label, one line | `ci.yml` |
 | `__RELEASE_APP_SLUG__` | the release app's slug, used only as the local git identity before a commit is recreated through the API | `release.yml`, `release-dispatch.yml` |

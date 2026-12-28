@@ -20,7 +20,8 @@ name: Lockfile maintenance
 # Cargo.toml warns that fallback could choose a release without a security fix;
 # here that would not be silent — the PR's `cargo deny check` fails on an
 # advisory the update brings, and `advisories.yml` keeps reporting one it
-# leaves in place. Either is the moment to raise the floor deliberately.
+# leaves in place. Either is the moment to raise the floor deliberately. That only
+# works if somebody sees it, so the PR lists every crate the floor held back.
 #
 # ── The token ─────────────────────────────────────────────────────────────
 # Events created with GITHUB_TOKEN start no workflow run, so a PR opened with it
@@ -187,6 +188,8 @@ jobs:
           # held back for the floor or its age ("available: …").
           changes=$(grep -E '^ +(Updating|Adding|Removing|Downgrading) [^ ]+ v[0-9]' "$LOG" | sed 's/^ *//' || true)
 
+          held=$(grep -E '^ +[A-Z][a-z]+ [^ ]+ v[0-9].*requires Rust' "$LOG" | sed 's/^ *//' || true)
+
           # jq builds every request body, so neither the lockfile nor the update
           # list is ever spliced into JSON by hand.
           blob=$(jq -n --rawfile lock "$LOCK" '{content: ($lock | @base64), encoding: "base64"}' \
@@ -220,12 +223,20 @@ jobs:
           {
             echo "Weekly \`cargo update\` against \`dev\`, from \`.github/workflows/lockfile-maintenance.yml\`."
             echo
-            echo "Resolved with \`incompatible-rust-versions = \"fallback\"\`: a crate whose newest release needs more than \`rust-version\` stays on the newest one that does not, and says so below as *available*."
+            echo "Resolved with \`incompatible-rust-versions = \"fallback\"\`: a crate whose newest release needs more than \`rust-version\` stays on the newest one that does not, and is listed below."
             echo
             echo '```text'
             printf '%s\n' "$changes"
             echo '```'
             echo
+            if [ -n "$held" ]; then
+              echo "**Held back by \`rust-version\`.** If one of these carries a security fix, raise the floor rather than keep the old crate:"
+              echo
+              echo '```text'
+              printf '%s\n' "$held"
+              echo '```'
+              echo
+            fi
             echo "Only releases at least 48 hours old are taken. **Merges by itself** once every required check has passed."
           } > "$RUNNER_TEMP/body.md"
 

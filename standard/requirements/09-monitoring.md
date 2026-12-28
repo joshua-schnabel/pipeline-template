@@ -37,7 +37,7 @@ measure daily.
   - an update pull request (Dependabot's, the lockfile's or the tool pins',
     from this repository) open longer than ten days, a release pull request
     into `main` or the housekeeping pull request into `dev` open longer than
-    two;
+    two, the security update of `DEP-15` open longer than one;
   - the newest push or dispatch run of `ci.yml` or `security.yml` on `dev` or
     `main` that is not green — a cancelled one does not count;
   - a failed newest run of every other scheduled or release workflow;

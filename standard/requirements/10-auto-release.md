@@ -81,14 +81,18 @@ the step that makes self-maintenance real.
 
 ### AUTO-09 · MUST · A security fix is released as soon as it is on `dev`
 
-- **Check:** read the workflow of `DEP-15` and `scripts/auto-release-check.sh`.
+- **Check:** read `$W/security-release.yml` and `scripts/security-release-due.sh`;
+  `grep -nE "security-release|secrets: inherit" $W/dev-catchup.yml $W/security-release.yml`.
 - **Expect:** if the published release has a finding of `DEP-15` that `dev` no
   longer has, the automatic patch release starts then, not on the weekly day.
   `AUTO-02`, `AUTO-04` and `AUTO-05` hold for it unchanged, and every gate into
   `main` stays strict. A downloaded binary moved for any other reason waits for
   the weekly day.
-- **Template:** none yet (2026-12-28, [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)). A project
-  without it reports `FAIL`.
+  If something on `dev` holds the release (`AUTO-03`), the run fails, so that the
+  watchdog reports it.
+- **Template:** `security-release.yml`, `security-release-due.sh`, and the last
+  step of `dev-catchup.yml`. Built in muninn.io; it has not started a release
+  there yet (2026-12-28).
 - **Why:** the weekly day would leave a known hole in the published image while
   its fix is ready.
 

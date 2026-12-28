@@ -17,7 +17,7 @@ version. Decisions:
 | `lockfile-maintenance.yml` | the whole crate graph | itself; Cargo did the waiting |
 | Dependabot security updates | advisories GitHub knows | retargeted to `dev`, then as above |
 | `tool-pins.yml` | tools and images the workflows install or run | the maintainer |
-| the vulnerability check (`DEP-15`) | what a known vulnerability affects | itself |
+| `security-updates.yml` | what a known vulnerability affects | itself |
 | the binary pins (`DEP-17`) | programs the Dockerfile downloads | itself |
 
 ## Dependabot
@@ -183,8 +183,8 @@ version. Decisions:
 
 ### DEP-15 · MUST · A known vulnerability with a fix gets its update within half a day
 
-- **Check:** `grep -rnE "cron:" $W/` for the workflow that does it, then read
-  that workflow.
+- **Check:** read `$W/security-updates.yml` and `scripts/security-update.sh`;
+  `grep -n "cron:" $W/security-updates.yml`.
 - **Expect:** every 12 hours, `dev` and the published release are checked
   against the current databases: the lockfile against RustSec, the image
   against Trivy's, fixable critical and high findings. Suppressed findings do
@@ -192,22 +192,25 @@ version. Decisions:
   the same base image tag or the binary's pin is updated. The job split is the
   one of `DEP-09`. A fix the pipeline may not or cannot make is assigned to the
   maintainer the same day (`DEP-14`).
-- **Template:** none yet (2026-12-28, [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)). A project
-  without it reports `FAIL`.
+- **Template:** `security-updates.yml`, `security-update.sh`,
+  `security-findings.sh`. Built in muninn.io; it has not run on a schedule there
+  yet (2026-12-28).
 - **Why:** a vulnerability becomes known without a commit, and a scan that only
   reports repairs nothing.
 
 ### DEP-16 · MUST · Only a critical vulnerability lifts the 48 hours, and the severity is looked up
 
-- **Check:** read the workflow of `DEP-15` and `$W/dependabot-auto-merge.yml`.
+- **Check:** read `scripts/security-findings.sh`, `scripts/security-update.sh` and
+  `$W/dependabot-auto-merge.yml`.
 - **Expect:** critical is what Trivy or the GitHub Advisory Database calls
   critical; the higher answer counts. An unknown severity is not critical: the
   update waits, and the maintainer is told the same day. A failed lookup fails
   the run. A third-party action waits the 48 hours at any severity. The age is
   counted from the publication of the fixed version, not from the pull request.
-- **Template:** `dependabot-auto-merge.yml` checks the age of crates only, so a
-  security update of one of GitHub's own actions is queued at any age; the
-  severity is not looked up yet (2026-12-28,
+- **Template:** `security-findings.sh` looks the severity up for the workflow of
+  `DEP-15`. `dependabot-auto-merge.yml` does not: it assigns a crate's young
+  security update to the maintainer whatever its severity, and queues one of
+  GitHub's own actions at any age (2026-12-28,
   [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)).
 - **Why:** RustSec alone often carries no severity. On 2026-12-28, 314 of its
   899 advisories numbered 2025 or 2026 had a CVSS vector.

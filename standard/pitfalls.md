@@ -209,3 +209,19 @@ from the environment. → `CRED-11`
 jobs.** A workflow with a weekly and a daily schedule ends the weekly morning
 with the daily run; a watchdog that reads only the newest run never sees the
 weekly job fail. → `MON-03`
+
+**PIT-48 — A called workflow gets no secret of its own environment** unless the
+caller passes `secrets: inherit`. The called job's `environment:` is not enough:
+the secret arrives empty, without an error (actions/runner#4453). → `AUTO-09`
+
+**PIT-49 — `set -e` is off inside a function called with `||` or in an `if`,**
+and in everything that function calls. A failed command in there is ignored. Write
+`|| exit 1` or `|| return 1` behind each one that must not fail unseen.
+
+**PIT-50 — `cargo update` only counts the crates it held back.** Without
+`--verbose` its log does not name them, so a crate stuck below its fix by
+`rust-version` stays invisible. → `DEP-08`
+
+**PIT-51 — The date inside a base image is not its publication date.** It can be
+days older, so an age taken from it passes a rebuild pushed an hour ago. Ask the
+registry when the tag was pushed. → `DEP-16`
