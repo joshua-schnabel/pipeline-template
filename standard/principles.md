@@ -6,7 +6,8 @@ The project keeps itself current without its maintainer. A dependency update is
 proposed, gated, merged, built, published and released by the pipeline alone.
 The maintainer is involved in exactly two cases:
 
-1. **Something needs a decision** — a major bump, a third-party action update, a
+1. **Something needs a decision** — a major bump, a third-party action update
+   that fixes no known vulnerability, a
    change to code that ships, a suppression that expires.
 2. **Something is broken** — and then one issue says so, once.
 
@@ -197,8 +198,8 @@ the 48 hours always apply. (`DEP-01`, `DEP-03`, `DEP-10`, `DEP-16`)
 
 ### D-11 — Dependency-only changes are released automatically, weekly
 
-A scheduled run releases a patch when only the lockfile or base-image lines
-changed and everything is green. (`AUTO-01` to `AUTO-06`) A fix for a known
+A scheduled run releases a patch when only the lockfile, base-image lines or
+the pins of downloaded binaries changed and everything is green. (`AUTO-01` to `AUTO-06`) A fix for a known
 vulnerability does not wait for that day (D-20).
 
 - **Why:** scheduled workflows run from the default branch. Without a release,

@@ -9,7 +9,8 @@ version: 2
 # Interaction with dependabot-auto-merge.yml: the groups hold patch and minor
 # bumps, which that workflow merges. A major gets a pull request of its own and
 # is assigned to the maintainer, so it holds nothing else back. Third-party
-# actions run inside the jobs that hold credentials and are assigned too.
+# actions run inside the jobs that hold credentials; they are one group,
+# majors included, and assigned too.
 #
 # Security updates (advisory-driven) are intentionally NOT grouped — Dependabot
 # still opens those as their own PRs so an urgent CVE fix isn't held back.
@@ -22,7 +23,8 @@ version: 2
 # (an attacker can simply wait it out); only a required review does.
 # Two things worth knowing about it:
 #   - It applies to *version* updates only. Security updates are exempt by
-#     design, so a CVE fix is never delayed by this.
+#     design. dependabot-auto-merge.yml still waits until a crate is 48 hours
+#     old, and assigns a younger security update to the maintainer.
 #   - For crates it covers the version Dependabot picks, not the one that
 #     lands in Cargo.lock (dependabot-core#16428). On muninn.io#111 it picked
 #     thiserror 2.0.24 and locked 2.0.27, nine hours old. dependabot-auto-merge
@@ -61,6 +63,9 @@ updates:
     target-branch: dev
     schedule:
       interval: weekly
+    # Above the default of five: majors waiting for the maintainer count too,
+    # and at the limit Dependabot stops proposing anything else.
+    open-pull-requests-limit: 20
     commit-message:
       prefix: chore
     cooldown:
@@ -109,6 +114,9 @@ updates:
     target-branch: dev
     schedule:
       interval: monthly
+    # Above the default of five: majors waiting for the maintainer count too,
+    # and at the limit Dependabot stops proposing anything else.
+    open-pull-requests-limit: 20
     commit-message:
       prefix: chore
     cooldown:
@@ -144,6 +152,9 @@ updates:
     target-branch: dev
     schedule:
       interval: weekly
+    # Above the default of five: majors waiting for the maintainer count too,
+    # and at the limit Dependabot stops proposing anything else.
+    open-pull-requests-limit: 20
     commit-message:
       prefix: chore
     cooldown:

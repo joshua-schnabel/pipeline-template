@@ -11,14 +11,18 @@
 # It is set here and not in .cargo/config.toml, because a developer's build
 # and an update that must not wait should not inherit it.
 #
-# ── Nothing moves backwards ───────────────────────────────────────────────
+# ── A crate locked early stays ────────────────────────────────────────────
 # With a minimum age set, `cargo update` DOWNGRADES a locked crate that is
 # younger: `syn` 3.0.12, out for 21 hours, went back to 3.0.10 in the first
 # trial (2026-12-28, Cargo 1.100.1). A release is locked that early only on
 # purpose — a fix for a critical vulnerability — and the weekly run would
-# quietly take it out again. So a crate that would move backwards is held at
-# its locked version and the update is resolved again without it, until
-# nothing does.
+# quietly take it out again. So every locked crate younger than the minimum
+# age is left out of the update.
+#
+# Its age comes from the crates.io index, not from Cargo's log: with two
+# versions of a crate locked, the log says "Removing" and "Adding" where it
+# would otherwise say "Downgrading". A yanked release is not protected, so
+# Cargo can still go back from one.
 #
 # Usage: scripts/update-lockfile.sh <log file>
 #   Run at the workspace root. Rewrites Cargo.lock; the log file receives
@@ -33,7 +37,7 @@ export CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE="48 hours"
 # see the MSRV note in lockfile-maintenance.yml.
 export CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback
 # The toolchain action sets `always`, and colour codes would hide the lines
-# this script and the pull request read out of the log.
+# the pull request takes out of the log.
 export CARGO_TERM_COLOR=never
 
 # An older Cargo ignores the setting without a word, and the wait with it.
@@ -44,41 +48,48 @@ if ! [[ $version =~ ^cargo\ ([0-9]+)\.([0-9]+)\. ]] \
   exit 1
 fi
 
-original=$(mktemp)
-held=$(mktemp)
-trap 'rm -f "$original" "$held"' EXIT
-cp Cargo.lock "$original"
-
-# Every crate from a registry, as name@version. Workspace members have no
+# Every crate from a registry, as "name<tab>version". Workspace members have no
 # `source` line and are not Cargo's to update.
 crates() {
   awk '/^\[\[package\]\]/ { name = ""; version = "" }
        /^name = /    { name = $3;    gsub(/"/, "", name) }
        /^version = / { version = $3; gsub(/"/, "", version) }
-       /^source = "(registry|sparse)\+/ { print name "@" version }' "$original"
+       /^source = "(registry|sparse)\+/ { print name "\t" version }' Cargo.lock
 }
 
-resolve() {
-  if ! cargo update "$@" > "$log" 2>&1; then
-    cat "$log" >&2
-    return 1
-  fi
+# A crate's file in the index: 1/a, 2/ab, 3/a/abc, ab/cd/abcd…
+index() {
+  local n=${1,,} path
+  case ${#n} in
+    1) path=1/$n ;;
+    2) path=2/$n ;;
+    3) path=3/${n:0:1}/$n ;;
+    *) path=${n:0:2}/${n:2:2}/$n ;;
+  esac
+  curl -fsS --max-time 30 --retry 3 "https://index.crates.io/$path"
 }
 
-resolve
-while backwards=$(sed -nE 's/^ *Downgrading ([^ ]+) v([^ ]+) -> .*/\1@\2/p' "$log"); [ -n "$backwards" ]; do
-  # A crate already held cannot move; if one does, looping would not end.
-  if grep -qxFf "$held" <<< "$backwards"; then
-    echo "::error::a held crate still moves backwards" >&2
-    cat "$log" >&2
-    exit 1
-  fi
-  echo "Held at the locked version, newer than the minimum age allows: $(tr '\n' ' ' <<< "$backwards")"
-  printf '%s\n' "$backwards" >> "$held"
-  cp "$original" Cargo.lock
-  mapfile -t rest < <(crates | grep -vxFf "$held")
-  [ "${#rest[@]}" -gt 0 ] || break
-  resolve "${rest[@]}"
-done
+limit=$(date -u -d '48 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+locked=$(crates)
+update=()
+held=()
+while IFS=$'\t' read -r name version; do
+  entry=$(index "$name")
+  young=$(jq -r --arg v "$version" --arg limit "$limit" \
+            'select(.vers == $v and (.yanked | not) and (.pubtime // "") > $limit) | .vers' <<< "$entry")
+  if [ -n "$young" ]; then held+=("$name@$version"); else update+=("$name@$version"); fi
+done <<< "$locked"
 
+status=0
+if [ "${#held[@]}" -eq 0 ]; then
+  cargo update > "$log" 2>&1 || status=$?
+else
+  echo "Locked and younger than 48 hours, left alone: ${held[*]}"
+  if [ "${#update[@]}" -eq 0 ]; then
+    echo "Nothing else to update." | tee "$log"
+    exit 0
+  fi
+  cargo update "${update[@]}" > "$log" 2>&1 || status=$?
+fi
 cat "$log"
+exit "$status"

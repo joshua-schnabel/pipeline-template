@@ -46,10 +46,12 @@ Four things about that do not fit what the maintainer wants:
 They run from the publication of the new version, not from the pull request. A
 fix that is already older than that when its vulnerability becomes known is
 merged at once. Cargo withholds young releases itself in the weekly update, and
-Dependabot does for actions and images; the project adds no second wait. For
+Dependabot does for actions and images, except in its security updates; the
+project adds no second wait. Semgrep's own promotion of a release to `latest`
+stands in for the 48 hours. For
 Dependabot's crate updates the merge workflow checks the age of every version
-added to the lockfile. A routine one that is too young is left to the weekly
-update.
+added to the lockfile. A PR that is too young is looked at again once, 48
+hours later.
 
 ### 2. The scan looks for new vulnerabilities, not for new code
 
@@ -85,7 +87,8 @@ If `AUTO-03` would hold the release, it is built from `main` plus the fix alone.
 
 The pull request is assigned to the repository owner, with a comment that says
 what kind of decision it needs. GitHub notifies on assignment, by mail if the
-account is set up for it. Majors get a pull request of their own, so one does
+account is set up for it. Majors get a pull request of their own, except
+among third-party actions, where everything waits anyway, so one does
 not hold back the patch and minor updates grouped with it. The same applies to
 a fix the gates reject. No text names a vulnerability (`MON-05`).
 
@@ -103,8 +106,8 @@ a fix the gates reject. No text names a vulnerability (`MON-05`).
 - **The weekly update can undo a critical fix.** With a minimum age set,
   `cargo update` *downgrades* a locked version that is too young. Measured on
   2026-12-28 with Cargo 1.100.1 on muninn.io's lockfile: a 48-hour minimum
-  downgraded three crates published less than a day earlier. The weekly job has
-  to restore any crate that would move backwards.
+  downgraded three crates published less than a day earlier. The weekly job
+  leaves out every locked crate that is younger.
 - **Releasing from `main` is the expensive part.** `main`'s changelog has no
   `## [Unreleased]`, and the back-merge into `dev` can conflict in
   `CHANGELOG.md` and `Cargo.lock`. It needs a trial run.
@@ -118,14 +121,16 @@ a fix the gates reject. No text names a vulnerability (`MON-05`).
 The maintainer decided the other order for this one: standard and templates
 first, then the projects.
 
-**In the templates with this decision:** 48 hours everywhere, the wait moved
+**In the templates with this decision:** 48 hours instead of three days or a
+week, the wait moved
 into Cargo, the age check on Dependabot's crates, majors apart, assignment to
 the maintainer. The scripts were run against muninn.io's lockfiles; the
 workflows have not run in any project yet.
 
 **Requirements only, no template yet:** `DEP-15`, `DEP-17`, `AUTO-09`,
-`AUTO-10`, and in `DEP-03` and `DEP-16` the severity lookup and the third-party
-exception. They need a pipeline to be tried in: the three-hourly check and the
+`AUTO-10`, and in part `DEP-03`, `DEP-16` and `AUTO-03`: the severity lookup, the
+third-party exception, the age of a security update of GitHub's own actions,
+and a release for a moved binary pin. They need a pipeline to be tried in: the three-hourly check and the
 release from `dev` first, then the pin for downloaded binaries, then the
 release from `main`. Until then a project reports them as `FAIL`.
 

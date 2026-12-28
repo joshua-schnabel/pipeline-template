@@ -50,9 +50,9 @@ version. Decisions:
   least 48 hours old by the registry's own date; a base-image update classified
   patch or minor; a github-actions update in which *every* dependency is
   `actions/*` or `github/*`, patch or minor. A failed age lookup fails the job.
-  An auto-merge enabled for an earlier commit is taken back when the new commit
-  does not qualify. A third-party action that fixes a known vulnerability, 48
-  hours old, belongs to this list and is **not in the template yet**
+  An auto-merge enabled for an earlier commit is taken back before the new one
+  is looked at. A patch or minor of a third-party action that fixes a known
+  vulnerability, 48 hours old, belongs to this list and is **not in the template yet**
   (2026-12-28); until then it is assigned like the others (`DEP-14`).
 - **Why:** [D-08](../principles.md#d-08--what-is-merged-without-review-and-what-is-not).
   The age is checked because Dependabot's cooldown does not cover what lands in
@@ -88,8 +88,10 @@ version. Decisions:
 - **Expect:** hourly; for `dev`'s head commit, `ci.yml` and `security.yml`
   each started with `gh workflow run --ref dev` when they have no push or
   dispatch run for it; a commit younger than 15 minutes is left alone; a run
-  of any result counts. Permissions `actions: write`, `contents: read`; no
-  checkout, no third-party action.
+  of any result counts. A Dependabot crate update into `dev` that is not queued
+  gets its `dependabot-auto-merge.yml` run repeated once, 48 hours after the
+  first. Permissions `actions: write`, `contents: read`, `pull-requests: read`;
+  no checkout, no third-party action.
 - **Why:** the merge GitHub performs for a Dependabot auto-merge is made in
   `GITHUB_TOKEN`'s name and starts nothing. Without this, `:dev` keeps the
   previous build and the automatic release never sees green.
@@ -118,13 +120,14 @@ version. Decisions:
   `environment: maintenance`, `permissions: {}`, no checkout, no toolchain.
 - **Why:** `CRED-06`.
 
-### DEP-10 · MUST · The lockfile update takes no release younger than 48 hours, and moves nothing backwards
+### DEP-10 · MUST · The lockfile update takes no release younger than 48 hours, and leaves one locked early alone
 
-- **Check:** `grep -nE "MIN_PUBLISH_AGE|cargo --version|Downgrading|held" scripts/update-lockfile.sh`
+- **Check:** `grep -nE "MIN_PUBLISH_AGE|cargo --version|pubtime|yanked" scripts/update-lockfile.sh`
   and `grep -nE "update-lockfile.sh|gh pr merge" $W/lockfile-maintenance.yml`
 - **Expect:** `CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE` is 48 hours, set for this
-  update only, and a Cargo too old to know it fails the run. A crate the
-  update would downgrade is held at its locked version. Auto-merge is enabled
+  update only, and a Cargo too old to know it fails the run. A locked
+  crate younger than that, by the index's date and not yanked, is left out of
+  the update. Auto-merge is enabled
   with the pull request, as the maintenance app, with `--match-head-commit`.
 - **Why:** the wait is Cargo's, so the project adds none of its own. Without the
   hold, the weekly run takes out a critical fix that was locked early
@@ -170,7 +173,7 @@ version. Decisions:
   assigned to the repository owner once, with a comment naming the kind of
   decision: a third-party action, a major or unclassified update, or a security
   update younger than 48 hours. A routine crate bump that is only too young is
-  not assigned; the weekly lockfile update brings it. No text names a
+  not assigned; it is looked at again (`DEP-06`). A run that failed is. No text names a
   vulnerability (`MON-05`).
 - **Why:** GitHub notifies an assignee, by mail if the account is set up for
   it. An open pull request alone notifies nobody who does not watch the
@@ -202,7 +205,8 @@ version. Decisions:
   update waits, and the maintainer is told the same day. A failed lookup fails
   the run. A third-party action waits the 48 hours at any severity. The age is
   counted from the publication of the fixed version, not from the pull request.
-- **Template:** `dependabot-auto-merge.yml` checks the age of crates only; the
+- **Template:** `dependabot-auto-merge.yml` checks the age of crates only, so a
+  security update of one of GitHub's own actions is queued at any age; the
   severity is not looked up yet (2026-12-28,
   [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)).
 - **Why:** RustSec alone often carries no severity. On 2026-12-28, 314 of its

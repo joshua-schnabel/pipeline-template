@@ -76,8 +76,8 @@ the default branch, and no setting changes that. → `DEP-05`
 no update type, or a major. → `DEP-04`
 
 **PIT-18 — Dependabot does not update `container:` or `docker run` references,
-a `cargo install --version`, or a version in an environment value.**
-→ `IMG-09`, `DEP-13`
+a `cargo install --version`, a version in an environment value, or a program a
+`RUN` downloads.** → `IMG-09`, `DEP-13`, `DEP-17`
 
 **PIT-19 — Dependabot's cargo updater can write an inconsistent lockfile** when
 transitive crates are in scope. Cargo itself resolves the graph as one.
@@ -97,7 +97,8 @@ thiserror 2.0.24 locked 2.0.27, nine hours old, and merged by itself. →
 
 **PIT-47 — A minimum release age makes `cargo update` downgrade.** A locked
 version younger than `registry.global-min-publish-age` goes back to an older
-one, with a line in the log and exit code 0. A fix locked early for a critical
+one with exit code 0, and the log says "Downgrading" only if no second version
+of the crate is locked. A fix locked early for a critical
 vulnerability is undone that way. A Cargo older than 1.100 ignores the setting
 without a word. → `DEP-10`
 

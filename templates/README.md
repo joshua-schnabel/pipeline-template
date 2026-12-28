@@ -12,8 +12,10 @@ may be newer than that commit.
 
 The update policy of [ADR-0006](../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)
 was written here first and has not run in a project yet: `update-lockfile.sh`,
-`lockfile-maintenance.yml`, and the age check and assignment in
-`dependabot-auto-merge.yml` and `tool-pins.yml`. A refresh from the origin
+`lockfile-maintenance.yml`, the age check and assignment in
+`dependabot-auto-merge.yml` and `tool-pins.yml`, the groups and the cooldown in
+`dependabot.yml`, the 48 hours in `tool-pins.sh`, and `watchdog.sh` without its
+check for a second schedule. A refresh from the origin
 project must not undo it.
 
 The order in which to bring them in — and what has to exist before each one can

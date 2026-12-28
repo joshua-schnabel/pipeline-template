@@ -24,12 +24,14 @@ the step that makes self-maintenance real.
 ### AUTO-03 · MUST · Only dependency changes are released automatically
 
 - **Check:** read `scripts/auto-release-check.sh`.
-- **Expect:** since the newest tag, `Cargo.lock` or the Dockerfile's `FROM`
-  lines changed on `dev`, and **every other** changed file is on an allow-list
+- **Expect:** since the newest tag, `Cargo.lock`, the Dockerfile's `FROM`
+  lines or the binary pins of `DEP-17` changed on `dev`, and **every other** changed file is on an allow-list
   of things that do not ship: the changelog, documentation, Markdown,
   `.github/`, `.claude/`, `scripts/`. A rename counts as delete plus add.
   Source, any `Cargo.toml`, configuration, `.cargo/`, the suppression files or
   any other Dockerfile line stop it.
+- **Template:** the script does not know the binary pins yet (2026-12-28,
+  [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)).
 - **Why:** those are decisions. An allow-list fails safe when a new kind of
   file appears. For example, a new `.codex/` configuration file falls
   outside this list and holds the automatic release.
@@ -47,8 +49,8 @@ the step that makes self-maintenance real.
 
 - **Check:** `grep -n "Dependencies updated" scripts/auto-release-check.sh`
 - **Expect:** bump `patch`; an entry under `### Changed` listing the crates
-  that moved (old → new, the workspace's own crates left out) and the base
-  images.
+  that moved (old → new, the workspace's own crates left out), the base
+  images and the binaries of `DEP-17`.
 - **Why:** a release that documents nothing is refused (`REL-14`), and a minor
   or major is a promise only the maintainer makes.
 

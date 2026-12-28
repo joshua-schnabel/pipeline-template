@@ -70,6 +70,8 @@ replaced by placeholders ([`templates/README.md`](templates/README.md)).
   copied here once it is on that project's `main`. A template that was never
   run is a guess. The one exception is the action pins, which Dependabot
   moves here directly ([ADR 0002](docs/adr/0002-templates-are-copies.md)).
+  The update policy of [ADR 0006](docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)
+  was written here first on the maintainer's decision; it sets no precedent.
 - **Keep the comments.** They record the incident behind each rule.
 - **After changing a template:** `actionlint` over
   `templates/.github/workflows/`, `shellcheck --severity=warning

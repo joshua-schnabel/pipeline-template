@@ -164,6 +164,16 @@ jobs:
           blob=$(jq -n --rawfile f "$PINS" '{content: ($f | @base64), encoding: "base64"}' \
             | gh api -X POST "$api/blobs" --input - --jq .sha)
 
+          # Assigned to the maintainer, because GitHub notifies an assignee. Also
+          # called for an unchanged PR, in case it failed the first time; for
+          # somebody already assigned it changes nothing.
+          assign() {
+            local number
+            number=$(gh pr view "$BRANCH" --json number --jq .number)
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${number}/assignees" \
+              -f "assignees[]=${GITHUB_REPOSITORY_OWNER}" --silent
+          }
+
           # Already proposed: an open PR's branch holds this very file. Leave it,
           # so its checks are not rerun for nothing. Only for an open PR — one
           # the maintainer closed is offered again.
@@ -175,6 +185,7 @@ jobs:
           fi
           if [ "$current" = "$blob" ]; then
             echo "The open proposal already holds these pins; nothing to do."
+            assign
             exit 0
           fi
 
@@ -219,8 +230,4 @@ jobs:
               --title "chore(ci): bump tool pins" \
               --body-file "$RUNNER_TEMP/body.md"
           fi
-
-          # Assigned to the maintainer, because GitHub notifies an assignee.
-          number=$(gh pr view "$BRANCH" --json number --jq .number)
-          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${number}/assignees" \
-            -f "assignees[]=${GITHUB_REPOSITORY_OWNER}" --silent
+          assign
