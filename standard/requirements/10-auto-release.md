@@ -17,7 +17,8 @@ the step that makes self-maintenance real.
 
 - **Check:** `grep -n "auto-release-check.sh\|create-github-app-token" $W/release-dispatch.yml`
 - **Expect:** the check step comes first; the app token step later. On the
-  schedule the owner check is skipped — a schedule runs the default branch's
+  schedule, and when `security-release.yml` calls the workflow (`AUTO-09`), the
+  owner check is skipped — a schedule runs the default branch's
   copy of the file, which only a merged pull request changes.
 - **Why:** a run that will not release needs no credential.
 
@@ -37,7 +38,7 @@ the step that makes self-maintenance real.
 ### AUTO-04 · MUST · It releases only from a clean, green state
 
 - **Check:** same script: `grep -nE "gh pr list|gh run list|rev-parse|conclusion" scripts/auto-release-check.sh`
-- **Expect:** no release pull request into `main` is open; `main` is the
+- **Expect:** no release pull request into `main` is open, a fork's not counted; `main` is the
   newest tag's commit; the newest push or dispatch run of `ci.yml` and of
   `security.yml` on `dev` succeeded **for `dev`'s head commit**.
 - **Why:** green for an older commit says nothing about what would be
@@ -55,7 +56,8 @@ the step that makes self-maintenance real.
 ### AUTO-06 · MUST · When it does not release, it says why and ends green
 
 - **Check:** read the script's exit paths.
-- **Expect:** each unmet condition is logged, and the run succeeds.
+- **Expect:** each unmet condition is logged, and the run succeeds. The one
+  exception is a security fix that something on `dev` holds (`AUTO-09`).
 - **Why:** "nothing to release" is not a failure, and a red run would reach
   the watchdog every week.
 
@@ -87,10 +89,11 @@ the step that makes self-maintenance real.
   `main` stays strict. A downloaded binary moved for any other reason waits for
   the weekly day.
   If something on `dev` holds the release (`AUTO-03`), the run fails, so that the
-  watchdog reports it.
+  watchdog reports it. A called workflow needs `secrets: inherit` (`PIT-48`).
 - **Template:** `security-release.yml`, `security-release-due.sh`, and the last
-  step of `dev-catchup.yml`. Built in muninn.io; it has not started a release
-  there yet (2026-12-28).
+  step of `dev-catchup.yml`. Built in muninn.io. Run there on `main`,
+  by hand and from `dev-catchup.yml`, with nothing to release; it has not
+  started a release yet (2026-12-29).
 - **Why:** the weekly day would leave a known hole in the published image while
   its fix is ready.
 

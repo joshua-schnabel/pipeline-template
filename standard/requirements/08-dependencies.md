@@ -1,6 +1,6 @@
 # DEP — Dependency updates
 
-Three sources of updates, one destination (`dev`), no human for the routine
+Several sources of updates, one destination (`dev`), no human for the routine
 case. Everything that waits, waits 48 hours from the publication of the new
 version. Decisions:
 [D-08](../principles.md#d-08--what-is-merged-without-review-and-what-is-not),
@@ -106,12 +106,13 @@ version. Decisions:
 
 ### DEP-08 · MUST · A full `cargo update`, held to the MSRV, is proposed weekly
 
-- **Check:** `grep -nE "cron|CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS|cargo update" $W/lockfile-maintenance.yml`
+- **Check:** `grep -nE "cron|CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS|cargo update" $W/lockfile-maintenance.yml scripts/update-lockfile.sh`
 - **Expect:** a weekly schedule; `cargo update` with
-  `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: fallback`, on a checkout of
+  `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS` set to `fallback`, on a checkout of
   `dev`.
 - **Why:** without the resolver setting the job lifts a crate above the floor
-  every week and the MSRV job fails on it every week.
+  every week and the MSRV job fails on it every week. What the floor holds back
+  shows only with `--verbose` (`PIT-50`).
 
 ### DEP-09 · MUST · The job that resolves has no key; the job that has the key resolves nothing
 
@@ -168,7 +169,7 @@ version. Decisions:
 
 ### DEP-14 · MUST · An update that waits for a decision is assigned to the maintainer
 
-- **Check:** `grep -n "assignees" $W/dependabot-auto-merge.yml $W/tool-pins.yml`
+- **Check:** `grep -nE "assignees|add-assignee" $W/dependabot-auto-merge.yml $W/tool-pins.yml $W/binary-pins.yml`
 - **Expect:** a Dependabot pull request into `dev` that is not queued is
   assigned to the repository owner once, with a comment naming the kind of
   decision: a third-party action, a major or unclassified update, or a security
@@ -190,11 +191,14 @@ version. Decisions:
   against Trivy's, fixable critical and high findings. Suppressed findings do
   not count. If a fixed version exists, only the affected crates, the digest of
   the same base image tag or the binary's pin is updated. The job split is the
-  one of `DEP-09`. A fix the pipeline may not or cannot make is assigned to the
-  maintainer the same day (`DEP-14`).
+  one of `DEP-09`, and the job with the key compares the files with `dev` before
+  it signs them (`CRED-14`): only a base image digest, the values of the pins
+  within the same major, and crates.io sources may differ. A fix the pipeline may
+  not or cannot make is reported to the maintainer within a day, by the
+  watchdog's issue (`MON-03`).
 - **Template:** `security-updates.yml`, `security-update.sh`,
-  `security-findings.sh`. Built in muninn.io; it has not run on a schedule there
-  yet (2026-12-28).
+  `security-findings.sh`. Built in muninn.io. Run there on `main`
+  with nothing to fix; it has not opened a pull request yet (2026-12-29).
 - **Why:** a vulnerability becomes known without a commit, and a scan that only
   reports repairs nothing.
 
@@ -204,9 +208,11 @@ version. Decisions:
   `$W/dependabot-auto-merge.yml`.
 - **Expect:** critical is what Trivy or the GitHub Advisory Database calls
   critical; the higher answer counts. An unknown severity is not critical: the
-  update waits, and the maintainer is told the same day. A failed lookup fails
-  the run. A third-party action waits the 48 hours at any severity. The age is
-  counted from the publication of the fixed version, not from the pull request.
+  update waits, and the watchdog's issue tells the maintainer within a day. A
+  failed lookup fails the run. A release younger than 48 hours is taken only if a
+  finding it clears is critical, not because a critical one is left. A third-party action waits the 48 hours at any severity. The age is
+  counted from the publication of the fixed version, not from the pull request;
+  for a base image, from the push of its tag (`PIT-51`).
 - **Template:** `security-findings.sh` looks the severity up for the workflow of
   `DEP-15`. `dependabot-auto-merge.yml` does not: it assigns a crate's young
   security update to the maintainer whatever its severity, and queues one of
@@ -228,8 +234,9 @@ version. Decisions:
   the gates are green; a major is assigned to the maintainer. `N/A` for an
   image that downloads nothing.
 - **Template:** `binary-pins.env`, `binary-pins.sh`, `binary-pins.yml` and
-  `fetch-telegraf.sh`, written for muninn.io's Telegraf. The workflow has not run
-  on a schedule there yet (2026-12-29).
+  `fetch-telegraf.sh`, written for muninn.io's Telegraf. Run there on `main`
+  with the pin already current; it has not opened a pull request yet
+  (2026-12-29).
 - **Why:** Dependabot does not read a download address (`PIT-18`). A version
   repeated in source files would also hold the automatic release (`AUTO-03`).
 

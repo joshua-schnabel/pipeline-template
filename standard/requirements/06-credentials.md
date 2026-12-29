@@ -55,8 +55,10 @@ Checks that list secrets show **names only**.
   the `environment:` of each job found.
 - **Expect:** `ci.yml` `push`, `publish` → `registry`; `tag` → `release-tag`;
   `release.yml` `prepare-dev` and `release-dispatch.yml` → `release`;
-  `lockfile-maintenance.yml` `propose` and `tool-pins.yml`
-  `propose` → `maintenance`. Nothing else reads a secret.
+  `propose` in `lockfile-maintenance.yml`, `tool-pins.yml`,
+  `security-updates.yml` and `binary-pins.yml` → `maintenance`. Nothing else
+  reads a secret. `security-release.yml` `release` reads none, but passes them
+  on to `release-dispatch.yml` with `secrets: inherit` (`PIT-48`).
 - **Why:** without `environment:` the job gets no environment secret, and
   the fix that is quickest to reach for is a repository secret.
 
@@ -191,9 +193,9 @@ Checks that list secrets show **names only**.
 
 - **Check:** list every push, tag, pull request, retarget, merge and
   auto-merge a workflow makes, with the token it uses.
-- **Expect:** the tag, the release pull request, the housekeeping pull request
-  the lockfile pull request and its auto-merge, and the tool-pin pull request
-  use an app token. The one
+- **Expect:** the tag, the release pull request, the housekeeping pull request,
+  the lockfile, security and binary-pin pull requests and their auto-merge, and
+  the tool-pin pull request use an app token. The one
   `GITHUB_TOKEN` case — Dependabot's auto-merge — is covered by
   `dev-catchup.yml` (`DEP-06`).
 - **Why:** GitHub starts no workflow from an event `GITHUB_TOKEN` caused,

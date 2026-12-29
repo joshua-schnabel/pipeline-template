@@ -26,7 +26,10 @@ project must not undo it.
 `binary-pins.env`, `binary-pins.yml`, `binary-pins.sh`, `fetch-telegraf.sh`, and
 what belongs to them in `dev-catchup.yml`, `release-dispatch.yml`,
 `auto-release-check.sh` and `watchdog.sh` come from muninn.io (December 2026).
-They have not run on a schedule yet.
+The workflows have run in muninn.io, but had nothing to update or release yet
+(2026-12-29): opening their pull request, `fetch-telegraf.sh`, and starting the
+release through `release-dispatch.yml` and `auto-release-check.sh` are untested
+there.
 
 The order in which to bring them in — and what has to exist before each one can
 work — is [`standard/build.md`](../standard/build.md). Copying everything at
@@ -41,7 +44,7 @@ read than the build order does.
 | `.github/dependabot.yml` | `.github/dependabot.yml` | ecosystems the project does not have |
 | `binary-pins.env` | repository root | the programs the image downloads; comments only if there are none |
 | `.github/tool-pins.env` | `.github/tool-pins.env` | nothing; `tool-pins.yml` moves the values |
-| `scripts/*.sh`, `scripts/*.py` | `scripts/` | `__CRATE_PREFIX__` in `auto-release-check.sh` |
+| `scripts/*.sh`, `scripts/*.py` | `scripts/` | `__CRATE_PREFIX__` in `auto-release-check.sh`; the parts marked `# TEMPLATE:` |
 | `deny.toml` | `deny.toml` | the licence allow-list, the banned crates |
 | `.trivyignore.yaml` | `.trivyignore.yaml` | nothing; it starts empty |
 | `.gitattributes` | `.gitattributes` | file types the project adds |
@@ -86,9 +89,11 @@ were:
   valid image reference. The others would pass silently — the `grep` above is
   the only thing that catches them.
 
-The binary pin files and two more places are marked `# TEMPLATE:` instead of carrying a placeholder, because
-they need rewriting rather than a name: the `integration` job in `ci.yml`, and
-the operating advice in `release.yml`'s release notes.
+Some places are marked `# TEMPLATE:` instead of carrying a placeholder, because
+they need rewriting rather than a name: the binary pin files, the Telegraf and
+base image parts of `security-update.sh`, `auto-release-check.sh` and
+`security-updates.yml`, the `integration` job in `ci.yml`, and the operating
+advice in `release.yml`'s release notes. `grep -rn 'TEMPLATE:'` lists them.
 
 Some comments point into the origin project's documents. Read them as follows:
 

@@ -67,7 +67,7 @@ Most of it does not depend on the language. The parts that do:
 | Finding and updating a vulnerable crate; the base image part names no language | the crate part of `DEP-15`, `DEP-16` and `AUTO-09` | `security-findings.sh`, `security-update.sh`, `security-release-due.sh`, `security-updates.yml`, `security-release.yml` |
 | The daily RustSec advisory check | `MON-01` | `advisories.yml` |
 | The tool pins' lookup for a cargo tool (crates.io); the image pins and the weekly pull request name no language | the `CARGO_LLVM_COV` part of `DEP-13` | `tool-pins.sh`, `tool-pins.env` |
-| The automatic release: what counts as "only dependencies moved" (`Cargo.lock`, `FROM` lines), and the crates its changelog entry lists | `AUTO-03`, `AUTO-05` | `auto-release-check.sh` |
+| The automatic release: what counts as "only dependencies moved" (`Cargo.lock`, `FROM` lines, `binary-pins.env`), and the crates its changelog entry lists | `AUTO-03`, `AUTO-05` | `auto-release-check.sh` |
 
 The rest — branch model, gates and their modes, the image path, the release
 flow, credentials and environments, signing, Dependabot, the watchdog and the

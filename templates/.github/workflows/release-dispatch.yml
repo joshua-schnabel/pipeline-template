@@ -218,7 +218,7 @@ jobs:
           bash scripts/push-signed.sh "$BR"
 
           ORIGIN="Automated"
-          [ "$AUTOMATIC" = true ] && ORIGIN="Automatic (only dependencies, Telegraf or base images changed since the last release)"
+          [ "$AUTOMATIC" = true ] && ORIGIN="Automatic (only dependencies, pinned binaries or base images changed since the last release)"
           gh pr create --base main --head "$BR" \
             --title "release: v${N}" \
             --body "${ORIGIN} **${BUMP}** release. Merges to main once checks pass; the pipeline then publishes the image (DockerHub + ghcr), tags v${N}, and creates the GitHub Release."

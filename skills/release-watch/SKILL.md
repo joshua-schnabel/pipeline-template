@@ -28,7 +28,9 @@ The reasons for this shape are in
 ## Steps
 
 1. **Find the release.**
-   `gh run list --workflow release-dispatch.yml --limit 3`, then the pull
+   `gh run list --workflow release-dispatch.yml --limit 3`, and the same for
+   `security-release.yml`, whose run contains the dispatch when a security fix is
+   released (`AUTO-09`). Then the pull
    request it opened: `gh pr list --base main --state all --limit 3`. Note
    the version.
 2. **Stage 1 and 2.** Wait for the dispatch run, then for the pull request's

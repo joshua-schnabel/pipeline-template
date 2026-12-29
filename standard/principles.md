@@ -115,8 +115,8 @@ Writes whose follow-up event must start a workflow use an app token.
 ### D-05 — Two apps: one for releases, one for maintenance
 
 The release app pushes the tag and opens the release and housekeeping pull
-requests. The maintenance app opens and auto-merges the lockfile pull request,
-and opens the tool-pin pull request (D-19). (`CRED-19`)
+requests. The maintenance app opens and auto-merges the lockfile, security and
+binary-pin pull requests, and opens the tool-pin pull request (D-19). (`CRED-19`)
 
 - **Why:** the tag ruleset admits exactly one identity, and the maintenance
   key sits in a different environment for a different job.
