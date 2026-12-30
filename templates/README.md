@@ -33,6 +33,16 @@ there. So are `action-update.sh` and its step in `dependabot-auto-merge.yml`
 (2026-12-30), which need a Dependabot pull request for an action. The step
 `cargo lint-code` in `ci.yml` comes from there too, and has run through a release.
 
+On the maintainer's instruction, the maintenance jobs' checks of the base
+commit, lockfile and image pins, the targeted crate update, the scan-only
+download, the Distroless lookup and the branch image tag were changed here
+first. These changes have had local checks only. For a Distroless image, the
+lookup reads the tag in the Dockerfile. A project with a digest-only pin
+must set `DISTROLESS_TAG` in `security-updates.yml` and record its deviation
+from `IMG-08`. GCR reports the manifest upload time but no tag push time.
+Only a critical fix can move that pin automatically. Other fixes need the
+maintainer to check the age of the tag.
+
 The order in which to bring them in — and what has to exist before each one can
 work — is [`standard/build.md`](../standard/build.md). Copying everything at
 once and pushing produces a pipeline that fails in ways that take longer to
