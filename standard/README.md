@@ -83,7 +83,8 @@ R=$(gh repo view --json nameWithOwner -q .nameWithOwner)   # the audited reposit
 W=.github/workflows
 ```
 
-Commands are POSIX shell with `gh`, `git`, `grep` and `jq`. Run them in the
+Commands are POSIX shell with `gh`, `git`, `grep` and `jq`; one in
+[`languages/rust.md`](languages/rust.md) needs `cargo` with Clippy. Run them in the
 project's work tree, on the integration branch unless a requirement says
 otherwise. In Git Bash on Windows, prefix a `git show <ref>:<path>` with
 `MSYS_NO_PATHCONV=1`.

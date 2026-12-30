@@ -15,9 +15,12 @@ cargo clippy --workspace --lib --bins --all-features --locked --keep-going -- \
   -D clippy::allow_attributes_without_reason
 ```
 
-It compiles the project, `build.rs` of every dependency included, so run it only
-on a project you trust. Code behind `#[cfg(unix)]` is seen only on a Unix target.
-If it cannot run, the result is `UNCLEAR`.
+**An auditor reads the result from CI** where CI runs it (`RUST-06`): a green
+source gate on the audited commit is the evidence. The run compiles the project,
+which executes the `build.rs` of every dependency with the rights of whoever starts
+it. An auditor therefore starts it only for the project's own `dev` or `main`, and
+only if the caller asked for that. Otherwise the result is `UNCLEAR`. Code behind
+`#[cfg(unix)]` is seen only on a Unix target.
 
 An argued exception carries its reason in the attribute, at the statement:
 
@@ -47,21 +50,24 @@ enable these lints. Where a lint fires on one platform only, `#[allow]` is right
 ### RUST-03 · MUST · Every `#[allow]` and `#[expect]` has a reason
 
 - **Check:** the run above, and `grep -rnE '#!?\[(allow|expect)\(' --include='*.rs' .`
-  for the tests, which it leaves out.
+  for the tests, which it leaves out. For the whole project:
+  `grep -rnE '^\[(workspace\.)?lints|"-A' --include=Cargo.toml --include=config.toml .`
+  and `grep -nE -- 'clippy.* -A ' $W/ci.yml`.
 - **Expect:** no finding from `allow_attributes_without_reason`. In a test, a
   comment beside the attribute is enough. No `#![allow(…)]` for a whole crate of
-  product code.
+  product code, and no lint switched off in a manifest, in the Cargo configuration
+  or on CI's command line.
 - **Why:** `CODE-03`.
 
 ### RUST-04 · MUST · `rustfmt` runs with its defaults
 
-- **Check:** `git ls-files | grep -E '(^|/)\.?rustfmt\.toml$'`
+- **Check:** `find . -name target -prune -o \( -name rustfmt.toml -o -name .rustfmt.toml \) -print`
 - **Expect:** nothing.
 - **Why:** `CODE-04`.
 
 ### RUST-05 · SHOULD · Libraries return typed errors, `anyhow` stays in the binary
 
-- **Check:** `git grep -nE '\banyhow\b' -- '*.rs'`, without the binary crate and the
+- **Check:** `grep -rnw anyhow --include='*.rs' .`, without the binary crate and the
   tests.
 - **Expect:** nothing. A library crate has an error type of its own, for example
   with `thiserror`.

@@ -33,7 +33,8 @@ Needs only the repository at the audited ref. Agent: `conformance-auditor`.
 
 Every other requirement: the rest of `BR`, `GATE`, `REL`, `CRED`, `SIG`,
 `DEP`, `MON`, and all of `SRC`, `IMG`, `AUTO`, `DOC`, `CODE` and the areas of the
-project's languages (`RUST`). `RUST-01` to `RUST-03` compile the project.
+project's languages (`RUST`). `RUST-01` to `RUST-03` are read from CI's result; the
+language file says when they may be compiled instead.
 
 `DOC-10` also calls the API, but only the standard's public compare endpoint;
 it needs no rights on the project and stays in this half. `BR-09` reads the merged
@@ -51,5 +52,5 @@ pull requests through the API, which takes no more than read access.
 ## The authority
 
 The list above is an index. If it disagrees with the requirement files in
-`${CLAUDE_PLUGIN_ROOT}/standard/requirements/`, the requirement files are
-right, and the disagreement is a bug in this file.
+`${CLAUDE_PLUGIN_ROOT}/standard/requirements/`, `engineering/` or `languages/`,
+the requirement files are right, and the disagreement is a bug in this file.

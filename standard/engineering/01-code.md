@@ -4,9 +4,6 @@ Rules for the product's own code that name no language. How each one looks in a
 language, and what checks it there, is in [`../languages/`](../languages/). Why
 they are here: [ADR-0005](../../docs/adr/0005-engineering-rules-join-the-standard.md).
 
-`D` below stands for the directories under `workspace.source_dirs` in the
-[profile](../profile.md).
-
 ### CODE-01 · MUST · An expected failure is returned, never answered by aborting
 
 - **Check:** the language file's (`RUST-01`).
