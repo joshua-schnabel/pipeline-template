@@ -81,3 +81,65 @@ enable these lints. Where a lint fires on one platform only, `#[allow]` is right
 - **Template:** none yet (2026-12-30). It is built in a project first.
 - **Why:** until 2026-12-30 both projects had `RUST-01` only as a sentence in
   `AGENTS.md`. The code followed it, but a violation would have passed CI.
+
+### RUST-07 · MUST · Every configuration struct denies unknown fields
+
+- **Check:** `grep -rnE -A4 'derive\(.*Deserialize' --include='*.rs' .`
+- **Expect:** `#[serde(deny_unknown_fields)]` on every struct the configuration
+  file is read into. A struct that picks out single fields instead of being the full
+  parse, or an answer of another program, does not need it.
+- **Why:** `SEC-06`. Serde ignores an unknown field by default.
+
+### RUST-08 · MUST · OpenSSL is banned in `deny.toml`
+
+- **Check:** `grep -nE '^\s*\{ *(name|crate) = "openssl(-sys)?"' deny.toml`
+- **Expect:** both, with a reason. TLS, if the project needs it, is `rustls`.
+- **Template:** `deny.toml`.
+- **Why:** `SEC-08`. `cargo deny` stops it when a dependency brings it in.
+
+### RUST-09 · MUST · Outside text is escaped before `%` or a message logs it
+
+- **Check:** `grep -rnE '(= *|[(,] *)%[a-z_]' --include='*.rs' .` for the `%` fields, and
+  a look at the log messages that insert a value. Follow those that hold text from
+  outside, errors that quote it included.
+- **Expect:** the field is written `body = ?text`, or the text was escaped before.
+- **Why:** `SEC-05`. `tracing-subscriber` writes a `%` field as it is, line breaks and
+  escape sequences included. It escapes the message, but not line breaks in it.
+  Measured on 2026-12-30.
+
+### RUST-10 · MUST · A `sleep` in a test is the pause of a loop with a deadline
+
+- **Check:** `grep -rnE 'sleep\(' --include='*.rs' .`, and look at those in test code.
+- **Expect:** none that a later assertion relies on, except in the two cases
+  `TEST-01` names. `tokio::time::timeout` around a receiver or a loop does the same. In a test of time
+  itself, `tokio::time::pause` replaces waiting.
+- **Why:** `TEST-01`.
+
+### RUST-11 · MUST · Tests that call `set_var` or `set_current_dir` hold a lock
+
+- **Check:** `grep -rnE 'set_var|remove_var|set_current_dir' --include='*.rs' .`
+- **Expect:** none, or all of them behind one `Mutex` for the test binary.
+- **Why:** `TEST-04`. `cargo test` runs the tests of one binary on parallel threads.
+
+### RUST-12 · SHOULD · Test names are sentences, without `test_` or `should_`
+
+- **Check:** `grep -rnE 'fn (test|should)_' --include='*.rs' .`
+- **Expect:** none that is a test. `rejects_an_unknown_key`, not `test_config_2`.
+- **Why:** `TEST-05`.
+
+### RUST-13 · MUST · Crates depend on each other in the documented direction
+
+- **Check:** `grep -nE '^<prefix>[a-z-]* *=|^<prefix>[a-z-]*\.workspace' */Cargo.toml crates/*/Cargo.toml`,
+  with the prefix the workspace's crates share.
+- **Expect:** `ARCH-01`. Cargo refuses a cycle, but not a direction nobody wanted.
+  Only the binary crate depends on all others.
+- **Why:** `ARCH-01`.
+
+### RUST-14 · MUST · No test returns early for want of something
+
+- **Check:** `grep -rniE 'skip' --include='*.rs' .`, and look for `return` in tests.
+- **Expect:** the precondition's absence panics when the variable `CI` is set, or the
+  test carries `#[ignore = "<what it needs>"]` and something runs it with
+  `--include-ignored`.
+- **Why:** `TEST-06`. `cargo test` hides the output of a test that passed, so a
+  printed "SKIP" is never seen.

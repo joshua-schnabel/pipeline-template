@@ -56,8 +56,8 @@ CRED-18, CRED-19, SIG-01, SIG-05 to SIG-07, DEP-12, MON-06, SET-01 to SET-08.
 CRED-15 is half yours: check the pins in the workflow files, and name the
 `sha_pinning_required` setting as not checked here.
 
-Without a `languages` key in the profile, `CODE-*` and the language areas are
-`UNCLEAR`.
+Without a `languages` key in the profile, the language areas are `UNCLEAR`, and
+so is every rule whose check is the language file's.
 
 **Do not compile the project on your own account.** A build executes code from
 every dependency with your rights. The language file says when a result can be

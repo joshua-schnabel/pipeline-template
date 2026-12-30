@@ -69,7 +69,7 @@ database tag is the one pin left to a human.
 3. Rewrite the `integration` job's service setup for the project. Keep its
    shape (`IMG-06`).
 4. Adjust `deny.toml`: licences the tree actually uses, crates the project
-   bans.
+   bans beside the two of `RUST-08`.
 5. Run locally: the gate commands, `python3 scripts/test-release-version.py`,
    `shellcheck --severity=warning scripts/*.sh`, `actionlint`, `cargo deny check`.
 
