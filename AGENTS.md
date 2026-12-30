@@ -46,6 +46,7 @@ the way you would treat a change to a workflow that holds a secret.
 
 | You are changing | Edit | Then |
 |---|---|---|
+| What the product's own code must do | a rule in `standard/engineering/`, its form in `standard/languages/` | check that it holds in two projects (ADR-0005), and run the check against both |
 | What a conforming pipeline must do | a requirement in `standard/requirements/` | update the template so it conforms, and run the check against a real project |
 | Why it is that way | `standard/principles.md` | — |
 | A platform surprise | `standard/pitfalls.md` | link it from the requirement that guards against it |

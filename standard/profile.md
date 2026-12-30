@@ -29,6 +29,7 @@ The template to fill in is [`templates/pipeline-profile.yml`](../templates/pipel
 | `release.housekeeping_branch` | string | Branch of the pull request that reopens `dev`; `{version}` is replaced |
 | `workspace.crate_prefix` | string | Prefix shared by the workspace's own crates |
 | `workspace.source_dirs` | list | Directories holding non-test code |
+| `languages` | list | Languages of the product code; an audit reads `standard/languages/<name>.md` for each and no other |
 | `docs.pipeline` | path | The pipeline's shape and repository setup |
 | `docs.workflows` | path | Every workflow explained |
 | `docs.releasing` | path | The release runbook |

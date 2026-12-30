@@ -25,6 +25,8 @@ All three rest on the same list of requirements.
 |---|---|
 | [`principles.md`](principles.md) | The goal, the principles, and every design decision with its rejected alternatives |
 | [`requirements/`](requirements/) | The numbered checklist, one file per area |
+| [`engineering/`](engineering/) | Numbered rules for the product's own code that name no language |
+| [`languages/`](languages/) | The same rules in one language, and what checks them there |
 | [`pitfalls.md`](pitfalls.md) | Platform behaviour that contradicts a plausible assumption |
 | [`setup.md`](setup.md) | What only the maintainer can do: apps, secrets, environments, rulesets |
 | [`build.md`](build.md) | The order in which to build, and what each step needs first |
@@ -48,6 +50,12 @@ All three rest on the same list of requirements.
 | Automatic release | `AUTO` | [`requirements/10-auto-release.md`](requirements/10-auto-release.md) |
 | Repository settings | `SET` | [`requirements/11-settings.md`](requirements/11-settings.md) |
 | Documentation and agents | `DOC` | [`requirements/12-docs-and-agents.md`](requirements/12-docs-and-agents.md) |
+| Code and errors | `CODE` | [`engineering/01-code.md`](engineering/01-code.md) |
+| The engineering rules in Rust | `RUST` | [`languages/rust.md`](languages/rust.md) |
+
+The last two are about the code the pipeline builds, not the pipeline. They began on
+2026-12-30 and grow one area at a time
+([ADR-0005](../docs/adr/0005-engineering-rules-join-the-standard.md)).
 
 ### How a requirement is written
 

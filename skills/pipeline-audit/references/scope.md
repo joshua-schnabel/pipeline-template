@@ -32,7 +32,8 @@ confirmation they are `UNCLEAR`.
 Needs only the repository at the audited ref. Agent: `conformance-auditor`.
 
 Every other requirement: the rest of `BR`, `GATE`, `REL`, `CRED`, `SIG`,
-`DEP`, `MON`, and all of `SRC`, `IMG`, `AUTO` and `DOC`.
+`DEP`, `MON`, and all of `SRC`, `IMG`, `AUTO`, `DOC`, `CODE` and the areas of the
+project's languages (`RUST`). `RUST-01` to `RUST-03` compile the project.
 
 `DOC-10` also calls the API, but only the standard's public compare endpoint;
 it needs no rights on the project and stays in this half. `BR-09` reads the merged

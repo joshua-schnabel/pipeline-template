@@ -29,6 +29,9 @@ workspace:
   crate_prefix: "<prefix>"             # __CRATE_PREFIX__: the workspace's own crates
   source_dirs: ["crates"]              # where non-test code lives, for reachability checks
 
+# Each names a file in the standard's languages/ directory.
+languages: ["rust"]
+
 docs:
   pipeline: "docs/ci-cd.md"
   workflows: "docs/workflows.md"

@@ -44,7 +44,8 @@ your task.
 ## What to check
 
 Every requirement in `${CLAUDE_PLUGIN_ROOT}/standard/requirements/`, file by
-file in their numbered order, **except** those that read repository settings
+file in their numbered order, then those in `standard/engineering/` and in
+`standard/languages/` for each language the profile lists, **except** those that read repository settings
 through the API — they are `settings-auditor`'s, and you list them as "not
 checked here":
 

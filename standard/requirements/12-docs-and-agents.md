@@ -5,8 +5,8 @@ are told, and what they are kept from, is part of the pipeline.
 
 ### DOC-01 · MUST · The project has a profile
 
-- **Check:** `test -f .github/pipeline-profile.yml && grep -nE "^(standard|image|apps|release|workspace|docs|deviations):" .github/pipeline-profile.yml`
-- **Expect:** all seven keys ([`../profile.md`](../profile.md)); no placeholder
+- **Check:** `test -f .github/pipeline-profile.yml && grep -nE "^(standard|image|apps|release|workspace|languages|docs|deviations):" .github/pipeline-profile.yml`
+- **Expect:** all eight keys ([`../profile.md`](../profile.md)); no placeholder
   left (`grep -n "<" .github/pipeline-profile.yml` prints only comments).
 - **Why:** the shared agents take every project-specific name from it.
 
