@@ -55,7 +55,7 @@ read than the build order does.
 
 Not provided, because they are the project's own: `Dockerfile`,
 `docker-compose.integration.yml`, `scripts/integration-test.sh`, `CHANGELOG.md`,
-`.cargo/config.toml`, and the documents the profile names. What the pipeline
+`.cargo/config.toml` (`ci.yml` calls its alias `lint-code`), and the documents the profile names. What the pipeline
 expects of each is in [`standard/build.md`](../standard/build.md).
 
 ## Placeholders
