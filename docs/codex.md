@@ -34,7 +34,8 @@ native roles or command rules to that project.
 For example, ask Codex to “Use pipeline:pipeline-agent to delegate
 docs-drift-checker for the whole repository, including cross-references.”
 For a file audit, ask for `pipeline:pipeline-audit` and specify the ref
-and areas. Use `pipeline:pipeline-build` to adopt the standard and
+and areas. Use `pipeline:pipeline-build` to adopt the standard,
+`pipeline:pipeline-sync` to take up changes to it, and
 `pipeline:release-watch` to follow an existing release.
 
 The [routing skill](../skills/pipeline-agent/SKILL.md) pairs each
@@ -73,7 +74,7 @@ the presence of this file or Claude's settings.
 ## Verification
 
 1. Install from a clean checkout in a disposable Codex profile. From a
-   separate project, check that the four skills above are available and
+   separate project, check that the five skills above are available and
    the cache includes `standard/`, `templates/` and both role directories.
    In a trusted checkout of the standard, use `codex debug prompt-input`
    locally to confirm that the role descriptions appear. Avoid sharing

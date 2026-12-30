@@ -34,6 +34,9 @@ Needs only the repository at the audited ref. Agent: `conformance-auditor`.
 Every other requirement: the rest of `BR`, `GATE`, `REL`, `CRED`, `SIG`,
 `DEP`, `MON`, and all of `SRC`, `IMG`, `AUTO` and `DOC`.
 
+`DOC-10` also calls the API, but only the standard's public compare endpoint;
+it needs no rights on the project and stays in this half.
+
 ## Requirements with a precondition
 
 | Requirement | Needs | Otherwise |

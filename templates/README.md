@@ -152,3 +152,7 @@ A project's copy of these files is its own from the moment it is copied, and
 will drift. That is by design ([ADR-0002](../docs/adr/0002-templates-are-copies.md)):
 the audit in [`standard/audit.md`](../standard/audit.md) is what finds the
 drift that matters, by checking requirements rather than diffing files.
+What changes here reaches a project through a sync
+([`standard/sync.md`](../standard/sync.md),
+[ADR-0007](../docs/adr/0007-projects-pull-the-standard.md)), which ports a
+template change into the project's own copy.

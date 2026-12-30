@@ -142,8 +142,10 @@ setup, and every workflow explained — from the project's actual files.
 
 ## 9. Audit
 
-Run the full audit ([`audit.md`](audit.md)) and record the standard's commit
-under `standard:` in the profile.
+Add the rule that says when to sync ([`sync.md`](sync.md#when)) to the
+project's agent rules (`DOC-11`). Then run the full audit
+([`audit.md`](audit.md)) and record the standard's commit under `standard:` in
+the profile. From then on the project keeps up by syncing.
 
 ## What not to do
 

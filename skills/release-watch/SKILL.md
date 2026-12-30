@@ -47,6 +47,9 @@ The reasons for this shape are in
 6. **Report**: the version, each stage's result, the verification, and what
    is still open — usually the housekeeping pull request into `dev`, which
    merges by itself.
+7. **Sync.** A finished release is the first trigger in
+   `${CLAUDE_PLUGIN_ROOT}/standard/sync.md`. Run its short check; if the
+   project is behind the standard, go on with the `pipeline-sync` skill.
 
 Wait by watching a run, not by sleeping. Do not poll faster than a run can
 change.

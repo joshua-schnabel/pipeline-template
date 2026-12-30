@@ -9,14 +9,15 @@ It is written for an agent that has never seen the projects it came from. Plain
 Markdown, no tool assumed: every check is a shell command or a file and key to
 look at.
 
-## Two uses
+## Three uses
 
 | You want to | Start at |
 |---|---|
 | **Build** the pipeline in a project that does not have it | [`build.md`](build.md) |
 | **Audit** an existing pipeline against the standard | [`audit.md`](audit.md) |
+| **Sync** a project with what changed in the standard since it last looked | [`sync.md`](sync.md) |
 
-Both rest on the same list of requirements.
+All three rest on the same list of requirements.
 
 ## Contents
 
@@ -28,6 +29,7 @@ Both rest on the same list of requirements.
 | [`setup.md`](setup.md) | What only the maintainer can do: apps, secrets, environments, rulesets |
 | [`build.md`](build.md) | The order in which to build, and what each step needs first |
 | [`audit.md`](audit.md) | The audit procedure and the report format |
+| [`sync.md`](sync.md) | How a project takes up changes to the standard, and when |
 | [`profile.md`](profile.md) | The project profile: the names a project supplies |
 
 ## The requirements

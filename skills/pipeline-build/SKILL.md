@@ -72,6 +72,6 @@ is the user's.
 
 ## Finishing
 
-Run the full `pipeline-audit`, record the standard's version under `standard:`
+Run the full `pipeline-audit`, record the standard's commit under `standard:`
 in the profile, and report: what conforms, what is open, and which open items
 are the maintainer's.
