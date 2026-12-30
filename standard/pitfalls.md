@@ -63,6 +63,15 @@ Create the default branch first.
 own.** `trivy-action` calls `setup-trivy`, which appears in no workflow.
 Without the entry the job fails at "Set up job". → `CRED-16`
 
+**PIT-48 — A called workflow gets no secret of its own environment** unless the
+caller passes `secrets: inherit`. The called job's `environment:` is not enough:
+the secret arrives empty, without an error (actions/runner#4453). → `AUTO-09`
+
+**PIT-52 — `gh pr list --head <name>` also finds a fork's branch of that name.**
+So does any filter on `headRefName`. Whoever opens such a pull request can block
+the job that looks for its own. Ask for `isCrossRepository` and drop those. `gh
+pr view <branch>` does not match a fork. → `AUTO-04`, `DEP-15`
+
 ## Dependabot
 
 **PIT-15 — Security updates ignore `target-branch`.** They always open against
@@ -131,6 +140,10 @@ release stage with it. A git killed mid-fetch leaves its lock files, and the
 next fetch of that clone fails at once. Retry on a time-out only, and clear
 the locks first. → `SRC-12`
 
+**PIT-50 — `cargo update` only counts the crates it held back.** Without
+`--verbose` its log does not name them, so a crate stuck below its fix by
+`rust-version` stays invisible. → `DEP-08`
+
 ## Shell and tools
 
 **PIT-27 — `gawk` mis-compiles a dynamic regex containing `\[` and `\]`.** A
@@ -171,6 +184,10 @@ empty input and answers 1 as well. The watchdog stopped that way on the best
 state there is, a suppression file with no dated entry left. Let one `grep`
 decide, and take the value apart with `sed`. → `MON-10`
 
+**PIT-49 — `set -e` is off inside a function called with `||` or in an `if`,**
+and in everything that function calls. A failed command in there is ignored. Write
+`|| exit 1` or `|| return 1` behind each one that must not fail unseen. → `DEP-16`
+
 ## Releases and registries
 
 **PIT-32 — With immutable releases, an upload after publishing is refused.**
@@ -209,3 +226,7 @@ from the environment. → `CRED-11`
 jobs.** A workflow with a weekly and a daily schedule ends the weekly morning
 with the daily run; a watchdog that reads only the newest run never sees the
 weekly job fail. → `MON-03`
+
+**PIT-51 — The date inside a base image is not its publication date.** It can be
+days older, so an age taken from it passes a rebuild pushed an hour ago. Ask the
+registry when the tag was pushed. → `DEP-16`

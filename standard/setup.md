@@ -59,7 +59,7 @@ Create two; the names become the bot logins.
 
 | | Release app | Maintenance app |
 |---|---|---|
-| Used by | tag push, release pull request, housekeeping pull request | lockfile pull request and its auto-merge, tool-pin pull request |
+| Used by | tag push, release pull request, housekeeping pull request | lockfile, security and binary-pin pull requests and their auto-merge, tool-pin pull request |
 | Repository permissions | Contents: **write**, Pull requests: **write** | the same |
 | Not granted | Workflows, and everything else | the same |
 | Webhook | inactive | inactive |
@@ -164,6 +164,7 @@ pipeline, and needs these settings all the same:
 | Event | Why a person |
 |---|---|
 | A third-party action update, unless it fixes a known vulnerability | it runs beside credentials |
+| The weekly tool-pin pull request | the tools run in CI as third-party code |
 | Any major bump | it can break the build or the product |
 | A minor or major release | the version is a promise to operators |
 | A suppression nearing its expiry | extending it needs a new argument |

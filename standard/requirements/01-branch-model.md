@@ -27,8 +27,7 @@ Conventions (`R`, `W`) are in [`../README.md`](../README.md#conventions-in-the-c
 - **Check:** `sed -n '/branches-ignore/,/^$/p' $W/auto-pr.yml`
 - **Expect:** `main`, `dev`, `dependabot/**`, `release/**`, `maintenance/**`.
 - **Why:** an app token does start workflows, so without the entry the janitor
-  deletes the lockfile, tool-pin and release branches the moment they are
-  pushed.
+  deletes every `maintenance/` and release branch the moment it is pushed.
 
 ### BR-04 · MUST · The janitor holds one permission and checks nothing out
 

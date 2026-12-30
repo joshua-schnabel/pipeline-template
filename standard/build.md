@@ -36,7 +36,8 @@ says of which commit). Their versions are not a recommendation, and none is
 | The Rust toolchain (`toolchain: stable`, the beta leg, the MSRV read from the manifest) | nothing: each run takes the current one |
 | `cargo install cargo-deny --locked`, without a version | nothing: it floats on purpose (`SRC-13`) |
 | `CARGO_LLVM_COV`, `ACTIONLINT_IMAGE` and `SEMGREP_IMAGE` in `.github/tool-pins.env` | the project's `tool-pins.yml`, as a weekly pull request the maintainer merges (`DEP-13`) — nothing to do once it is in place |
-| The Trivy database tag (`trivy-db:2`) in `TRIVY_DB_REPOSITORY`, `ci.yml` and `image-scan.yml` | **by hand**, but rarely: it is the database's schema version, and moves only when Trivy announces a new one |
+| Version and checksums in `binary-pins.env` | the project's `binary-pins.yml`, which merges a patch or minor by itself (`DEP-17`) |
+| The Trivy database tag (`trivy-db:2`) in `TRIVY_DB_REPOSITORY`, `ci.yml`, `image-scan.yml` and `security-updates.yml` | **by hand**, but rarely: it is the database's schema version, and moves only when Trivy announces a new one |
 | `shellcheck` in `security.yml` | nothing: it is the runner's, and changes when the runner image does |
 
 Dependabot does not read `container:`, `docker run`, a `cargo install` line
@@ -104,7 +105,10 @@ The merge into `dev` runs the release stage for the first time: `push`,
 
 1. Copy `release.yml`, `release-dispatch.yml` and `set-workspace-version.sh`,
    `reopen-changelog.sh`, `push-signed.sh`, `test-report.sh`,
-   `auto-release-check.sh`.
+   `auto-release-check.sh`. Also `binary-pins.env`, `security-release.yml`,
+   `security-release-due.sh` and `security-findings.sh`: the last step of
+   `dev-catchup.yml` reads the first and starts the second on `main`, and fails
+   every hour without them.
 2. Replace the placeholders.
 3. Write the release runbook the profile names.
 
@@ -120,13 +124,14 @@ ruleset).
 ## 7. Unattended operation
 
 1. Copy `lockfile-maintenance.yml`, `update-lockfile.sh`, `tool-pins.yml`, `advisories.yml`,
-   `image-scan.yml`, `watchdog.yml` and `watchdog.sh`.
+   `image-scan.yml`, `watchdog.yml` and `watchdog.sh`, `security-updates.yml` and
+   `security-update.sh`, and, if the image downloads a program,
+   `binary-pins.yml`, `binary-pins.sh` and `fetch-telegraf.sh`.
 2. Release once more. Schedules run the default branch's copy, so these
    workflows do nothing until a release contains them.
 
-*Verify:* `MON-*`, `AUTO-*`, `DEP-08` to `DEP-11`, `DEP-13`, `DEP-14`.
-`DEP-15`, `DEP-17`, `AUTO-09` and `AUTO-10` have no template yet, `DEP-03`,
-`DEP-16` and `AUTO-03` only in part. Start each scheduled
+*Verify:* `MON-*`, `AUTO-*`, `DEP-08` to `DEP-11`, `DEP-13` to `DEP-15`,
+`DEP-17`. `AUTO-10` has no template yet, `DEP-03` and `DEP-16` only in part. Start each scheduled
 workflow once by hand on `main` and read its run.
 
 ## 8. Documentation

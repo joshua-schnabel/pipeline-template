@@ -127,6 +127,12 @@ into Cargo, the age check on Dependabot's crates, majors apart, assignment to
 the maintainer. The scripts were run against muninn.io's lockfiles; the
 workflows have not run in any project yet.
 
+**Added since, built in muninn.io:** `DEP-15`, `DEP-17` and `AUTO-09`, with the
+severity lookup of `DEP-16` for them. All of them, and the weekly lockfile run,
+ran on muninn.io's `main` on 2026-12-29. Only the lockfile run had something to
+update; it left three locked crates younger than 48 hours alone. The severity
+lookup had nothing to look up. The list below is the state at the decision.
+
 **Requirements only, no template yet:** `DEP-15`, `DEP-17`, `AUTO-09`,
 `AUTO-10`, and in part `DEP-03`, `DEP-16` and `AUTO-03`: the severity lookup, the
 third-party exception, the age of a security update of GitHub's own actions,

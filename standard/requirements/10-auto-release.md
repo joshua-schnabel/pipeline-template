@@ -17,7 +17,8 @@ the step that makes self-maintenance real.
 
 - **Check:** `grep -n "auto-release-check.sh\|create-github-app-token" $W/release-dispatch.yml`
 - **Expect:** the check step comes first; the app token step later. On the
-  schedule the owner check is skipped — a schedule runs the default branch's
+  schedule, and when `security-release.yml` calls the workflow (`AUTO-09`), the
+  owner check is skipped — a schedule runs the default branch's
   copy of the file, which only a merged pull request changes.
 - **Why:** a run that will not release needs no credential.
 
@@ -30,8 +31,6 @@ the step that makes self-maintenance real.
   `.github/`, `.claude/`, `scripts/`. A rename counts as delete plus add.
   Source, any `Cargo.toml`, configuration, `.cargo/`, the suppression files or
   any other Dockerfile line stop it.
-- **Template:** the script does not know the binary pins yet (2026-12-28,
-  [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)).
 - **Why:** those are decisions. An allow-list fails safe when a new kind of
   file appears. For example, a new `.codex/` configuration file falls
   outside this list and holds the automatic release.
@@ -39,7 +38,7 @@ the step that makes self-maintenance real.
 ### AUTO-04 · MUST · It releases only from a clean, green state
 
 - **Check:** same script: `grep -nE "gh pr list|gh run list|rev-parse|conclusion" scripts/auto-release-check.sh`
-- **Expect:** no release pull request into `main` is open; `main` is the
+- **Expect:** no release pull request into `main` is open, a fork's not counted; `main` is the
   newest tag's commit; the newest push or dispatch run of `ci.yml` and of
   `security.yml` on `dev` succeeded **for `dev`'s head commit**.
 - **Why:** green for an older commit says nothing about what would be
@@ -57,7 +56,8 @@ the step that makes self-maintenance real.
 ### AUTO-06 · MUST · When it does not release, it says why and ends green
 
 - **Check:** read the script's exit paths.
-- **Expect:** each unmet condition is logged, and the run succeeds.
+- **Expect:** each unmet condition is logged, and the run succeeds. The one
+  exception is a security fix that something on `dev` holds (`AUTO-09`).
 - **Why:** "nothing to release" is not a failure, and a red run would reach
   the watchdog every week.
 
@@ -81,14 +81,19 @@ the step that makes self-maintenance real.
 
 ### AUTO-09 · MUST · A security fix is released as soon as it is on `dev`
 
-- **Check:** read the workflow of `DEP-15` and `scripts/auto-release-check.sh`.
+- **Check:** read `$W/security-release.yml` and `scripts/security-release-due.sh`;
+  `grep -nE "security-release|secrets: inherit" $W/dev-catchup.yml $W/security-release.yml`.
 - **Expect:** if the published release has a finding of `DEP-15` that `dev` no
   longer has, the automatic patch release starts then, not on the weekly day.
   `AUTO-02`, `AUTO-04` and `AUTO-05` hold for it unchanged, and every gate into
   `main` stays strict. A downloaded binary moved for any other reason waits for
   the weekly day.
-- **Template:** none yet (2026-12-28, [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)). A project
-  without it reports `FAIL`.
+  If something on `dev` holds the release (`AUTO-03`), the run fails, so that the
+  watchdog reports it. A called workflow needs `secrets: inherit` (`PIT-48`).
+- **Template:** `security-release.yml`, `security-release-due.sh`, and the last
+  step of `dev-catchup.yml`. Built in muninn.io. Run there on `main`,
+  by hand and from `dev-catchup.yml`, with nothing to release; it has not
+  started a release yet (2026-12-29).
 - **Why:** the weekly day would leave a known hole in the published image while
   its fix is ready.
 

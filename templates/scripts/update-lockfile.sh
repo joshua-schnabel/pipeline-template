@@ -80,16 +80,18 @@ while IFS=$'\t' read -r name version; do
   if [ -n "$young" ]; then held+=("$name@$version"); else update+=("$name@$version"); fi
 done <<< "$locked"
 
+# --verbose for the crates that did not move: without it Cargo reports them as
+# a count, and the ones the floor holds back stay invisible.
 status=0
 if [ "${#held[@]}" -eq 0 ]; then
-  cargo update > "$log" 2>&1 || status=$?
+  cargo update --verbose > "$log" 2>&1 || status=$?
 else
   echo "Locked and younger than 48 hours, left alone: ${held[*]}"
   if [ "${#update[@]}" -eq 0 ]; then
     echo "Nothing else to update." | tee "$log"
     exit 0
   fi
-  cargo update "${update[@]}" > "$log" 2>&1 || status=$?
+  cargo update --verbose "${update[@]}" > "$log" 2>&1 || status=$?
 fi
 cat "$log"
 exit "$status"
