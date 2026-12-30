@@ -22,7 +22,8 @@ Decisions:
 - **Expect:** each reads
   `github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev')`.
 - **Why:** registry credentials are then never reachable from a pull request,
-  and a dispatch on another ref runs the gates alone.
+  and a dispatch on another ref runs the gates alone, apart from the
+  test image of `IMG-11`.
 
 ### REL-02 · MUST · `ci.yml` does not run on tags
 

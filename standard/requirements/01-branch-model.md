@@ -75,15 +75,17 @@ Conventions (`R`, `W`) are in [`../README.md`](../README.md#conventions-in-the-c
 
 ### BR-09 · MUST · `main` changes only through `dev`
 
-- **Check:** `gh pr list -R "$R" --base main --state merged --limit 20 --json number,headRefName -q '.[]|[.number,.headRefName]|@tsv'`,
+- **Check:** `gh pr list -R "$R" --base main --state merged --limit 20 --json number,headRefName,mergedAt -q '.[]|[.number,.headRefName,.mergedAt]|@tsv'`,
   and `grep -n "ref: dev" $W/release-dispatch.yml`.
-- **Expect:** every head is `release/*` or `dev`, and the release branch is cut from
+- **Expect:** every head merged since 2026-12-30, when this was decided, is
+  `release/*` or `dev`, and the release branch is cut from
   a checkout of `dev`. No exception for a security fix.
 - **Why:** [D-22](../principles.md#d-22--main-changes-only-through-dev-and-dev-takes-finished-work-only).
 
 ### BR-10 · MUST · A feature is merged into `dev` when it is finished
 
-- **Check:** the agent rules and the contributor guide the profile names.
+- **Check:** `grep -niE "finished" AGENTS.md docs/CONTRIBUTING.md`, or the
+  project's equivalents, and read the lines found.
 - **Expect:** both say so, and name the way to try out an unfinished feature
   (`IMG-11`).
 - **Why:** `dev` is what gets tested and released, and unreleased work on it holds
