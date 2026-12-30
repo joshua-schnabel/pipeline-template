@@ -29,7 +29,8 @@ what belongs to them in `dev-catchup.yml`, `release-dispatch.yml`,
 The workflows have run in muninn.io, but had nothing to update or release yet
 (2026-12-29): opening their pull request, `fetch-telegraf.sh`, and starting the
 release through `release-dispatch.yml` and `auto-release-check.sh` are untested
-there.
+there. So are `action-update.sh` and its step in `dependabot-auto-merge.yml`
+(2026-12-30), which need a Dependabot pull request for an action.
 
 The order in which to bring them in — and what has to exist before each one can
 work — is [`standard/build.md`](../standard/build.md). Copying everything at

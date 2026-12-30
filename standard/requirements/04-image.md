@@ -96,6 +96,7 @@ bytes that ship.
   its parameter is set and both gates passed. The tag carries the branch's name,
   so it can be neither `:dev`, `:latest` nor a version. The job has no environment
   and no secret besides `GITHUB_TOKEN`.
-- **Template:** none yet (2026-12-30). Being built in muninn.io.
+- **Template:** job `branch-image` in `ci.yml`, for `feature/`, `fix/` and `chore/`
+  branches, to ghcr.io only. Run once in muninn.io (2026-12-30).
 - **Why:** an unfinished feature has to be tried out before it reaches `dev`
   (`BR-10`).

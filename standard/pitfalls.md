@@ -72,6 +72,12 @@ So does any filter on `headRefName`. Whoever opens such a pull request can block
 the job that looks for its own. Ask for `isCrossRepository` and drop those. `gh
 pr view <branch>` does not match a fork. → `AUTO-04`, `DEP-15`
 
+**PIT-53 — A release's date says nothing about the commit its tag points at.** A
+tag can be moved to other code long after the release was published, as
+happened to `tj-actions/changed-files` in March 2025. The date counts only for a
+release GitHub reports as `immutable`; otherwise wait from the moment the SHA
+was first seen, and compare the tag with it again afterwards. → `DEP-03`
+
 ## Dependabot
 
 **PIT-15 — Security updates ignore `target-branch`.** They always open against
