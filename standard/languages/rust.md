@@ -81,3 +81,18 @@ enable these lints. Where a lint fires on one platform only, `#[allow]` is right
 - **Template:** none yet (2026-12-30). It is built in a project first.
 - **Why:** until 2026-12-30 both projects had `RUST-01` only as a sentence in
   `AGENTS.md`. The code followed it, but a violation would have passed CI.
+
+### RUST-07 · MUST · Every configuration struct denies unknown fields
+
+- **Check:** `grep -rnE -A4 'derive\(.*Deserialize' --include='*.rs' .`
+- **Expect:** `#[serde(deny_unknown_fields)]` on every struct the configuration
+  file is read into. A struct that reads one field ahead of the full parse, or an
+  answer of another program, does not need it.
+- **Why:** `SEC-06`. Serde ignores an unknown field by default.
+
+### RUST-08 · MUST · OpenSSL is banned in `deny.toml`
+
+- **Check:** `grep -nE '^\s*\{ *name = "openssl(-sys)?"' deny.toml`
+- **Expect:** both, with a reason. TLS, if the project needs it, is `rustls`.
+- **Why:** one C library less to patch in the image, and `cargo deny` stops it when a
+  dependency brings it in.

@@ -51,9 +51,10 @@ All three rest on the same list of requirements.
 | Repository settings | `SET` | [`requirements/11-settings.md`](requirements/11-settings.md) |
 | Documentation and agents | `DOC` | [`requirements/12-docs-and-agents.md`](requirements/12-docs-and-agents.md) |
 | Code and errors | `CODE` | [`engineering/01-code.md`](engineering/01-code.md) |
+| Secrets and data from outside | `SEC` | [`engineering/02-security.md`](engineering/02-security.md) |
 | The engineering rules in Rust | `RUST` | [`languages/rust.md`](languages/rust.md) |
 
-The last two are about the code the pipeline builds, not the pipeline. They began on
+The last three are about the code the pipeline builds, not the pipeline. They began on
 2026-12-30 and grow one area at a time
 ([ADR-0005](../docs/adr/0005-engineering-rules-join-the-standard.md)).
 
