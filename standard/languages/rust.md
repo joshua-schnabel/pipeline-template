@@ -78,9 +78,11 @@ enable these lints. Where a lint fires on one platform only, `#[allow]` is right
 - **Check:** `grep -nE "lint-code|unwrap_used|unsafe_code" $W/ci.yml .cargo/config.toml`
 - **Expect:** the run at the top of this file is a step of a job behind the source
   gate, on Linux. Best it calls the local alias (`DOC-09`), so the list of lints
-  exists once.
+  exists once. Then read the alias and compare it with the run above; if it is
+  missing or lacks a lint, that is a `FAIL`.
 - **Template:** `ci.yml` (job `check`), which calls the alias `lint-code`. The alias
-  goes into the project's `.cargo/config.toml`:
+  goes into the project's `.cargo/config.toml`, in the same pull request as the
+  step. A project without a library crate drops `--lib`, which Cargo refuses there:
 
   ```toml
   [alias]
