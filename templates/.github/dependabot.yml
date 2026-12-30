@@ -10,7 +10,8 @@ version: 2
 # bumps, which that workflow merges. A major gets a pull request of its own and
 # is assigned to the maintainer, so it holds nothing else back. Third-party
 # actions run inside the jobs that hold credentials; they are one group,
-# majors included, and assigned too.
+# majors included, and assigned too, unless the update fixes a known
+# vulnerability (scripts/action-update.sh).
 #
 # Security updates (advisory-driven) are intentionally NOT grouped — Dependabot
 # still opens those as their own PRs so an urgent CVE fix isn't held back.

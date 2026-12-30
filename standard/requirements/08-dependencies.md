@@ -43,14 +43,15 @@ version. Decisions:
 
 ### DEP-03 · MUST · The auto-merge policy is the one decided
 
-- **Check:** read `$W/dependabot-auto-merge.yml`; `grep -nE "gh pr merge|hours|disable-auto" $W/dependabot-auto-merge.yml`
+- **Check:** read `$W/dependabot-auto-merge.yml` and `scripts/action-update.sh`; `grep -nE "gh pr merge|hours|disable-auto" $W/dependabot-auto-merge.yml`
 - **Expect:** `gh pr merge --auto --squash` only when the author is
   `dependabot[bot]`, the base is `dev`, and the update is one of:
   cargo patch or minor in which every crate version added to `Cargo.lock` is at
   least 48 hours old by the registry's own date; a base-image update classified
   patch or minor; a github-actions update, patch or minor, in which *every*
   action is `actions/*` or `github/*`, or fixes a known vulnerability, and is at
-  least 48 hours old. A failed age lookup fails the job.
+  least 48 hours old — except one of GitHub's own that fixes a critical
+  vulnerability, which is taken at once. A failed age lookup fails the job.
   An auto-merge enabled for an earlier commit is taken back before the new one
   is looked at. For actions, `scripts/action-update.sh` answers from the diff and
   GitHub's API, not from the pull request's text: an advisory for the old version
@@ -96,7 +97,8 @@ version. Decisions:
   dispatch run for it; a commit younger than 15 minutes is left alone; a run
   of any result counts. A Dependabot crate or action update into `dev` that is not queued
   gets its `dependabot-auto-merge.yml` run repeated once, 48 hours after the
-  first. Permissions `actions: write`, `contents: read`, `pull-requests: read`;
+  first; for an action, the pull request's CI is started again before that
+  (`PIT-54`). Permissions `actions: write`, `contents: read`, `pull-requests: read`;
   no checkout, no third-party action.
 - **Why:** the merge GitHub performs for a Dependabot auto-merge is made in
   `GITHUB_TOKEN`'s name and starts nothing. Without this, `:dev` keeps the
@@ -178,7 +180,7 @@ version. Decisions:
 - **Check:** `grep -nE "assignees|add-assignee" $W/dependabot-auto-merge.yml $W/tool-pins.yml $W/binary-pins.yml`
 - **Expect:** a Dependabot pull request into `dev` that is not queued is
   assigned to the repository owner once, with a comment naming the kind of
-  decision: a third-party action, a major or unclassified update, or a security
+  decision: an action update the policy does not cover, a major or unclassified update, or a security
   update of a crate younger than 48 hours. A routine crate bump or an action that is
   only too young is not assigned; it is looked at again (`DEP-06`). A run that failed is. No text names a
   vulnerability (`MON-05`).
@@ -210,7 +212,8 @@ version. Decisions:
 
 ### DEP-16 · MUST · Only a critical vulnerability lifts the 48 hours, and the severity is looked up
 
-- **Check:** read `scripts/security-findings.sh`, `scripts/security-update.sh` and
+- **Check:** read `scripts/security-findings.sh`, `scripts/security-update.sh`,
+  `scripts/action-update.sh` and
   `$W/dependabot-auto-merge.yml`.
 - **Expect:** critical is what Trivy or the GitHub Advisory Database calls
   critical; the higher answer counts. An unknown severity is not critical: the
@@ -218,7 +221,8 @@ version. Decisions:
   failed lookup fails the run. A release younger than 48 hours is taken only if a
   finding it clears is critical, not because a critical one is left. A third-party action waits the 48 hours at any severity. The age is
   counted from the publication of the fixed version, not from the pull request;
-  for a base image, from the push of its tag (`PIT-51`).
+  for a base image, from the push of its tag (`PIT-51`); for a third party's
+  action whose tag can still be moved, also from the pull request (`PIT-53`).
 - **Template:** `security-findings.sh` looks the severity up for the workflow of
   `DEP-15`, `action-update.sh` for actions. For a crate,
   `dependabot-auto-merge.yml` does not: it assigns a young security update to the

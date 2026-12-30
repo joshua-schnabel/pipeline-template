@@ -68,9 +68,8 @@ Checks that list secrets show **names only**.
 
 - **Check:** `grep -nE "^permissions:" -A2 $W/*.yml`
 - **Expect:** every workflow has a top-level block that is `{}` or grants
-  read scopes only — `auto-pr.yml` (`contents: write`) and
-  `dependabot-auto-merge.yml` (`contents`, `pull-requests: write`) are the two
-  single-job exceptions. Write scopes appear at job level.
+  read scopes only — `auto-pr.yml` (`contents: write`) is the one single-job
+  exception. Write scopes appear at job level.
 - **Why:** a top-level write scope is granted to every job added later.
 
 ### CRED-06 · MUST · Third-party code never shares a job with a write credential

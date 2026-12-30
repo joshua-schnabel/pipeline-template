@@ -40,8 +40,8 @@ request, gated by three fan-in checks that are derived from the workflow's own
 structure. The image is built once and the same bytes are scanned, tested and
 published. Dependency updates arrive from Dependabot and a weekly
 `cargo update`, wait until a release is 48 hours old, and merge by themselves
-— except third-party actions and major bumps, which are assigned to the
-maintainer. Every Friday a patch release goes out if only dependencies moved
+— except major bumps and third-party actions that fix no known vulnerability,
+which are assigned to the maintainer. Every Friday a patch release goes out if only dependencies moved
 and everything is green. A fix for a known vulnerability is released at once,
 and a critical one does not wait the 48 hours. Secrets live in environments
 that admit protected refs only; writes come from two GitHub Apps with one-hour
