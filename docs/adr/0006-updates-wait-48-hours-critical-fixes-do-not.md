@@ -100,8 +100,8 @@ a fix the gates reject. No text names a vulnerability (`MON-05`).
 
 - **A third-party action can merge unread, if it fixes a vulnerability.** It
   runs in jobs that hold the registry token and the app keys. The 48 hours
-  apply at any severity, so a critical one is assigned to the maintainer in the
-  meantime, who can merge it sooner.
+  apply at any severity. The workflow checks a young update again after the wait
+  ([DEP-06](../../standard/requirements/08-dependencies.md#dep-06--must--a-commit-that-reached-dev-without-a-run-gets-one)).
 - **A critical fix can be minutes old when it ships.** An attacker who
   publishes a malicious version as the fix gets past the wait. Updating only
   what is affected narrows this and does not close it.
