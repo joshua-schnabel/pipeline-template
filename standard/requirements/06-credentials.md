@@ -174,7 +174,8 @@ Checks that list secrets show **names only**.
 
 - **Check:** `grep -rnE "uses: " $W/ | grep -vE "@[0-9a-f]{40} # v"` and
   `gh api "repos/$R/actions/permissions" -q .sha_pinning_required`
-- **Expect:** no output; `true`.
+- **Expect:** no output except calls of the project's own workflows
+  (`uses: ./.github/workflows/…`); `true`.
 - **Why:** a tag can be moved. The comment is what Dependabot reads.
 
 ### CRED-16 · MUST · Only listed actions may run
