@@ -53,10 +53,11 @@ database tag is the one pin left to a human.
 2. Merge `templates/.claude/settings.json` into `.claude/settings.json`. Keep
    the `deny` block whole. For Codex, follow the
    [separate setup](../docs/codex.md) before granting credentialed access.
-3. Add the five hard rules to `AGENTS.md` (`DOC-03`).
+3. Add the five hard rules to `AGENTS.md` (`DOC-03`), and there and in the
+   contributor guide that `dev` takes finished work only (`BR-10`).
 4. Copy `templates/.gitattributes`.
 
-*Verify:* `DOC-01`, `DOC-03`, `DOC-04`.
+*Verify:* `DOC-01`, `DOC-03`, `DOC-04`, `BR-10`.
 
 ## 2. The gates, without publishing
 
@@ -78,7 +79,7 @@ published `:dev` image; until one exists, every finding counts as new
 (`GATE-07`).
 
 *Verify:* the pull request shows `Source gate`, `Image gate` and
-`Security gate`. `GATE-02` to `GATE-13`, `SRC-*`, `IMG-*`.
+`Security gate`. `GATE-02` to `GATE-13`, `SRC-*`, `IMG-*` (`IMG-11` has no template yet).
 
 ## 3. **Maintainer:** settings, apps, environments
 
@@ -131,7 +132,7 @@ ruleset).
    workflows do nothing until a release contains them.
 
 *Verify:* `MON-*`, `AUTO-*`, `DEP-08` to `DEP-11`, `DEP-13` to `DEP-15`,
-`DEP-17`. `AUTO-10` has no template yet, `DEP-03` and `DEP-16` only in part. Start each scheduled
+`DEP-17`. `DEP-03` and `DEP-16` only in part. Start each scheduled
 workflow once by hand on `main` and read its run.
 
 ## 8. Documentation

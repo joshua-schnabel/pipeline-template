@@ -87,3 +87,15 @@ bytes that ship.
   database and have none.
 - **Why:** rate limits on the default registry are the most frequent
   infrastructure failure of this stage.
+
+### IMG-11 · SHOULD · A branch can publish a test image, on request
+
+- **Check:** read the `workflow_dispatch` inputs of `$W/ci.yml` and the job they
+  switch on.
+- **Expect:** a run started by hand on a work branch publishes an image only if
+  its parameter is set and both gates passed. The tag carries the branch's name,
+  so it can be neither `:dev`, `:latest` nor a version. The job has no environment
+  and no secret besides `GITHUB_TOKEN`.
+- **Template:** none yet (2026-12-30). Being built in muninn.io.
+- **Why:** an unfinished feature has to be tried out before it reaches `dev`
+  (`BR-10`).

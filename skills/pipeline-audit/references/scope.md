@@ -35,7 +35,8 @@ Every other requirement: the rest of `BR`, `GATE`, `REL`, `CRED`, `SIG`,
 `DEP`, `MON`, and all of `SRC`, `IMG`, `AUTO` and `DOC`.
 
 `DOC-10` also calls the API, but only the standard's public compare endpoint;
-it needs no rights on the project and stays in this half.
+it needs no rights on the project and stays in this half. `BR-09` reads the merged
+pull requests through the API, which takes no more than read access.
 
 ## Requirements with a precondition
 
