@@ -32,7 +32,7 @@ confirmation they are `UNCLEAR`.
 Needs only the repository at the audited ref. Agent: `conformance-auditor`.
 
 Every other requirement: the rest of `BR`, `GATE`, `REL`, `CRED`, `SIG`,
-`DEP`, `MON`, and all of `SRC`, `IMG`, `AUTO`, `DOC`, `CODE`, `SEC` and the areas of the
+`DEP`, `MON`, and all of `SRC`, `IMG`, `AUTO`, `DOC`, `CODE`, `SEC`, `TEST`, `CONT`, `ARCH` and the areas of the
 project's languages (`RUST`). `RUST-01` to `RUST-03` are read from CI's result; the
 language file says when they may be compiled instead.
 

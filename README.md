@@ -24,7 +24,7 @@ that has never seen either project.
 
 | Path | Holds |
 |---|---|
-| [`standard/`](standard/) | The specification: principles, decisions, the numbered requirements, the first engineering rules for the product code, pitfalls, setup, build order, audit procedure. Plain Markdown, no tool assumed. |
+| [`standard/`](standard/) | The specification: principles, decisions, the numbered requirements, engineering rules for the product code, pitfalls, setup, build order, audit procedure. Plain Markdown, no tool assumed. |
 | [`templates/`](templates/) | Workflows, scripts, rulesets and configuration to copy into a project. |
 | [`agents/`](agents/) | Subagents that audit, verify and review. Reviews only report findings. The ADR writer can create one decision record. |
 | [`skills/`](skills/) | Build, audit or sync a pipeline, watch a release or delegate a named review. |

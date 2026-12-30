@@ -105,3 +105,31 @@ enable these lints. Where a lint fires on one platform only, `#[allow]` is right
 - **Why:** `SEC-05`. `tracing-subscriber` writes a `%` field as it is, line breaks and
   escape sequences included. It escapes the message, but not line breaks in it.
   Measured on 2026-12-30.
+
+### RUST-10 · MUST · No `sleep` stands before an assertion
+
+- **Check:** `grep -rnE 'sleep\(' --include='*.rs' .`, and look at those in test code.
+- **Expect:** `TEST-01`: the sleep is the pause inside a loop with a deadline.
+  `tokio::time::timeout` around a receiver or a loop does the same. In a test of time
+  itself, `tokio::time::pause` replaces waiting.
+- **Why:** `TEST-01`.
+
+### RUST-11 · MUST · Tests that call `set_var` or `set_current_dir` hold a lock
+
+- **Check:** `grep -rnE 'set_var|remove_var|set_current_dir' --include='*.rs' .`
+- **Expect:** none, or all of them behind one `Mutex` for the test binary.
+- **Why:** `TEST-04`. `cargo test` runs the tests of one binary on parallel threads.
+
+### RUST-12 · SHOULD · Test names are sentences, without `test_` or `should_`
+
+- **Check:** `grep -rnE 'fn (test|should)_' --include='*.rs' .`
+- **Expect:** none that is a test. `rejects_an_unknown_key`, not `test_config_2`.
+- **Why:** `TEST-05`.
+
+### RUST-13 · MUST · Crates depend on each other in the documented direction
+
+- **Check:** `grep -nE 'workspace = true|path = ' Cargo.toml */Cargo.toml crates/*/Cargo.toml`,
+  and keep the workspace's own crates.
+- **Expect:** `ARCH-01`. Cargo refuses a cycle, but not a direction nobody wanted.
+  Only the binary crate depends on all others.
+- **Why:** `ARCH-01`.
