@@ -25,7 +25,7 @@ and that copy is the authority.
    written and the conventions of the checks.
 2. **Establish the target:** the repository of the current work tree, the ref
    (the integration branch unless the user names another), and the areas (all
-   twelve unless the user names some).
+   of them unless the user names some).
 3. **Read the profile**, `.github/pipeline-profile.yml`, from that ref. A
    missing profile is a finding (`DOC-01`), not a reason to stop.
 4. **Run the checks.** Two halves, which do not overlap:

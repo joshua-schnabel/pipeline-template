@@ -78,7 +78,7 @@ that does:
 
    | Kind | Where | What to do |
    |---|---|---|
-   | requirement | `standard/requirements/` | run the check of each added or changed requirement against the project; a `FAIL` is work for step 6 or an open item |
+   | requirement | `standard/requirements/`, `standard/engineering/`, `standard/languages/` for the project's languages | run the check of each added or changed requirement against the project; a `FAIL` is work for step 6 or an open item |
    | template | `templates/` | port it, step 6 |
    | maintainer step | `standard/setup.md` | do nothing; list the new step for the maintainer, as [`build.md`](build.md) does |
    | profile | `standard/profile.md` | a new key: add it to the project's profile with the project's value |

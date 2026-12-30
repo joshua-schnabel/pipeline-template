@@ -16,8 +16,11 @@ run, and proposes fixes instead of making them.
    another branch: `git fetch origin`, then `git show origin/dev:<path>` or a
    detached worktree outside the repository.
 4. **Run every requirement's check**, in the order of the files in
-   [`requirements/`](requirements/). Two kinds:
-   - *file checks* need only the tree;
+   [`requirements/`](requirements/), then those in [`engineering/`](engineering/)
+   and in the file under [`languages/`](languages/) for each language the profile
+   lists. Without a `languages` key, report that; `CODE-*` and the
+   language areas are then `UNCLEAR`. Two kinds:
+   - *file checks* need only the tree, a few of `RUST-*` also CI's result;
    - *settings checks* call the GitHub API and need a token that can read
      rulesets, environments and Actions settings.
 5. **Decide each status from the evidence**, not from the documentation's

@@ -73,6 +73,10 @@ database tag is the one pin left to a human.
 5. Run locally: the gate commands, `python3 scripts/test-release-version.py`,
    `shellcheck --severity=warning scripts/*.sh`, `actionlint`, `cargo deny check`.
 
+The templates do not run the lints of [`languages/rust.md`](languages/rust.md) yet
+(2026-12-30). Until they do, add its command to the `check` job and as an alias
+(`RUST-06`).
+
 On a pull request the `push`, `publish`, `attest` and `tag` jobs skip, so
 nothing needs a secret yet. In compare mode the image scan looks for a
 published `:dev` image; until one exists, every finding counts as new
