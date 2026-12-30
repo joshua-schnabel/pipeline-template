@@ -79,7 +79,7 @@ published `:dev` image; until one exists, every finding counts as new
 (`GATE-07`).
 
 *Verify:* the pull request shows `Source gate`, `Image gate` and
-`Security gate`. `GATE-02` to `GATE-13`, `SRC-*`, `IMG-*` (`IMG-11` has no template yet).
+`Security gate`. `GATE-02` to `GATE-13`, `SRC-*`, `IMG-*`.
 
 ## 3. **Maintainer:** settings, apps, environments
 
@@ -97,7 +97,7 @@ The merge into `dev` runs the release stage for the first time: `push`,
 ## 5. Dependency updates
 
 1. Copy `dependabot.yml`, `dependabot-auto-merge.yml`, `dev-catchup.yml`,
-   `auto-pr.yml`.
+   `auto-pr.yml`, `action-update.sh`.
 2. Remove ecosystems the project does not have.
 
 *Verify:* `BR-02` to `BR-04`, `BR-08`, `DEP-01` to `DEP-07`.
@@ -132,7 +132,7 @@ ruleset).
    workflows do nothing until a release contains them.
 
 *Verify:* `MON-*`, `AUTO-*`, `DEP-08` to `DEP-11`, `DEP-13` to `DEP-15`,
-`DEP-17`. `DEP-03` and `DEP-16` only in part. Start each scheduled
+`DEP-17`. `DEP-16` only in part. Start each scheduled
 workflow once by hand on `main` and read its run.
 
 ## 8. Documentation

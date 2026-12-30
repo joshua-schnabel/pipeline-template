@@ -117,5 +117,6 @@ fails unless every one of them reported `success`. Decisions:
 
 - **Check:** `grep -nE "^    name: " $W/ci.yml $W/security.yml`
 - **Expect:** every job except the three gates starts with `Source · `,
-  `Image · `, `Release · ` or `Security · `.
+  `Image · `, `Release · ` or `Security · `, and the test image's job (`IMG-11`)
+  with `Branch · `.
 - **Why:** GitHub has no stages; the prefix is what groups the job list.
