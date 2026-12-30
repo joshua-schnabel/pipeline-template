@@ -1,7 +1,7 @@
 # Pitfalls
 
 Platform and tool behaviour that contradicts a plausible assumption. Each cost
-real investigation in the origin project. Read this before changing a workflow;
+an investigation in a project. Read this before changing a workflow;
 most "simplifications" of the templates undo one of these.
 
 ## GitHub Actions

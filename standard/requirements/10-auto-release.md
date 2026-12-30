@@ -91,7 +91,7 @@ the step that makes self-maintenance real.
   If something on `dev` holds the release (`AUTO-03`), the run fails, so that the
   watchdog reports it. A called workflow needs `secrets: inherit` (`PIT-48`).
 - **Template:** `security-release.yml`, `security-release-due.sh`, and the last
-  step of `dev-catchup.yml`. Built in muninn.io. Run there on `main`,
+  step of `dev-catchup.yml`. Run on `main`,
   by hand and from `dev-catchup.yml`, with nothing to release; it has not
   started a release yet (2026-12-29).
 - **Why:** the weekly day would leave a known hole in the published image while

@@ -6,7 +6,7 @@
 
 The standard covers the pipeline and stops at the code the pipeline builds.
 Rules for that code live in each project's `AGENTS.md`: coding style, error
-handling, secrets, tests, container hardening. huginn.io and muninn.io have the
+handling, secrets, tests, container hardening. Two projects have the
 same maintainer and largely the same rules. Compared on 2026-12-28, their
 "Coding style" sections differ in one bullet's examples and the wording of
 another. They are two copies of one text, and nothing keeps them equal.
@@ -74,7 +74,7 @@ own, one area at a time.
 - An engineering rule is harder to check with a command than a workflow is.
   More rows of an audit will rest on judgement, and some will be `UNCLEAR`.
 - The name `pipeline-template` becomes too narrow. It stays for now: the name is
-  part of the plugin id both projects have committed in their settings, so a
+  part of the plugin id adopters have committed in their settings, so a
   rename is a change of its own.
 - The README, `standard/README.md` and `standard/profile.md` describe a
   pipeline standard only. They change with the first rule, not with this

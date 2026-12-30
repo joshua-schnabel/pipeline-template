@@ -27,7 +27,7 @@ Four things about that do not fit what the maintainer wants:
   written; since Rust 1.100 it has one (`registry.global-min-publish-age`).
   Dependabot's own cooldown does not cover what lands in the lockfile
   (dependabot-core#16428): on 2026-12-28 a pull request titled thiserror 2.0.24
-  locked 2.0.27, nine hours old, and merged by itself on muninn.io.
+  locked 2.0.27, nine hours old, and merged by itself.
 
 ## Decision
 
@@ -109,7 +109,7 @@ a fix the gates reject. No text names a vulnerability (`MON-05`).
   That is the price of the wait, accepted for everything below critical.
 - **The weekly update can undo a critical fix.** With a minimum age set,
   `cargo update` *downgrades* a locked version that is too young. Measured on
-  2026-12-28 with Cargo 1.100.1 on muninn.io's lockfile: a 48-hour minimum
+  2026-12-28 with Cargo 1.100.1 on a project's lockfile: a 48-hour minimum
   downgraded three crates published less than a day earlier. The weekly job
   leaves out every locked crate that is younger.
 - **Releasing from `main` is the expensive part.** `main`'s changelog has no
@@ -128,12 +128,12 @@ first, then the projects.
 **In the templates with this decision:** 48 hours instead of three days or a
 week, the wait moved
 into Cargo, the age check on Dependabot's crates, majors apart, assignment to
-the maintainer. The scripts were run against muninn.io's lockfiles; the
+the maintainer. The scripts were run against a project's lockfiles; the
 workflows have not run in any project yet.
 
-**Added since, built in muninn.io:** `DEP-15`, `DEP-17` and `AUTO-09`, with the
+**Added since:** `DEP-15`, `DEP-17` and `AUTO-09`, with the
 severity lookup of `DEP-16` for them. All of them, and the weekly lockfile run,
-ran on muninn.io's `main` on 2026-12-29. Only the lockfile run had something to
+ran on a project's `main` on 2026-12-29. Only the lockfile run had something to
 update; it left three locked crates younger than 48 hours alone. The severity
 lookup had nothing to look up. The list below is the state at the decision.
 

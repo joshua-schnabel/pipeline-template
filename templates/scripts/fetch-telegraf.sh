@@ -7,7 +7,7 @@
 # Prints the path to the extracted binary on stdout. `arch` defaults to the
 # host's, as Docker names it (amd64 / arm64).
 #
-# TEMPLATE: muninn.io's, for Telegraf; leave it out if the image downloads nothing.
+# TEMPLATE: example for Telegraf. Leave it out if the image downloads nothing.
 #
 # For the tests, and for the scan in security-update.sh. Not `docker create
 # telegraf:x.y.z` with `docker cp`: a tag is mutable, and nothing here would

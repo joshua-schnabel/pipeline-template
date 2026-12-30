@@ -1,6 +1,6 @@
 {
   "name": "pipeline-template",
-  "description": "The pipeline standard shared by huginn.io and muninn.io.",
+  "description": "A project-agnostic CI/CD standard for Rust workspaces on GitHub.",
   "owner": { "name": "joshua-schnabel" },
   "plugins": [
     {

@@ -59,7 +59,7 @@ days_ago() { date -u -d "@$(( now - $1 * 86400 ))" +%Y-%m-%dT%H:%M:%SZ; }
 # Branches of this repository only — a fork can name its branch anything.
 # A release PR into `main` should merge within the hour, and so should the
 # housekeeping PR a release opens into `dev`, which carries auto-merge; two days
-# means their checks failed. The housekeeping PR after v1.1.7 (huginn.io#183) sat
+# means their checks failed. A housekeeping PR once sat
 # blocked for three days on a hung advisory fetch before anyone looked.
 gh pr list --repo "$repo" --state open --limit 100 \
     --json number,headRefName,baseRefName,createdAt,isCrossRepository \

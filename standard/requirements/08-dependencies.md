@@ -205,7 +205,7 @@ version. Decisions:
   not or cannot make is reported to the maintainer within a day, by the
   watchdog's issue (`MON-03`).
 - **Template:** `security-updates.yml`, `security-update.sh`,
-  `security-findings.sh`. Built in muninn.io. Run there on `main`
+  `security-findings.sh`. Run on `main`
   with nothing to fix; it has not opened a pull request yet (2026-12-29).
 - **Why:** a vulnerability becomes known without a commit, and a scan that only
   reports repairs nothing.
@@ -244,7 +244,7 @@ version. Decisions:
   the gates are green; a major is assigned to the maintainer. `N/A` for an
   image that downloads nothing.
 - **Template:** `binary-pins.env`, `binary-pins.sh`, `binary-pins.yml` and
-  `fetch-telegraf.sh`, written for muninn.io's Telegraf. Run there on `main`
+  `fetch-telegraf.sh`, a worked example for Telegraf. Run on `main`
   with the pin already current; it has not opened a pull request yet
   (2026-12-29).
 - **Why:** Dependabot does not read a download address (`PIT-18`). A version

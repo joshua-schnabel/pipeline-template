@@ -1,12 +1,12 @@
 name: Binary pins
 
-# TEMPLATE: muninn.io's, for Telegraf. Leave it out if the image downloads
+# TEMPLATE: example for Telegraf. Leave it out if the image downloads
 # nothing; for another program, adjust the names here and scripts/binary-pins.sh.
 #
 # Every day: is there a newer Telegraf that has been out for 48 hours? If so, a
 # pull request that moves version and checksums in binary-pins.env.
 #
-# Dependabot does not read a download address, so in muninn.io this was a manual
+# Dependabot does not read a download address, so this was once a manual
 # change in nine places until 2026-12. Now one file holds the pin, outside .github/workflows/,
 # because the maintenance app may not touch workflows.
 #

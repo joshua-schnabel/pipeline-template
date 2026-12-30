@@ -24,7 +24,7 @@ A *secret* is a value that gives access: a password, a token, a private key.
   missing and the empty file. Private keys count, also when only their path is
   handed on to another program.
 - **Expect:** all three are errors, never "no secret configured". Both tests exist.
-- **Why:** an empty token file was once accepted as an empty token (huginn.io). The
+- **Why:** an empty token file was once accepted as an empty token. The
   process looked healthy and lost all of its data.
 
 ### SEC-03 · MUST · A secret appears in no output
@@ -53,7 +53,7 @@ A *secret* is a value that gives access: a password, a token, a private key.
   and control characters included. A test covers it. A logging library counts
   only for what it is seen to escape (`RUST-09`).
 - **Why:** a mail server's greeting reached the console, the database and every HTTP
-  client with its control bytes intact (huginn.io).
+  client with its control bytes intact.
 
 ### SEC-06 · MUST · An unknown configuration key stops the start
 

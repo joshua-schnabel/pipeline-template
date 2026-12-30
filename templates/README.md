@@ -1,37 +1,22 @@
 # Templates
 
-Files to copy into a project that adopts the standard. They are the origin
-project's own pipeline files, taken from its `main` after a release, with the
-project's names replaced by placeholders. Nothing here runs in this repository:
-GitHub only executes workflows under a repository's root `.github/workflows/`.
+Copy these files into a project that adopts the standard. The templates are
+project-agnostic ([ADR-0009](../docs/adr/0009-shared-files-are-project-agnostic.md)).
+Use the [profile](../standard/profile.md) for project names
+and the project's own files for service setup, tests and operating advice.
+GitHub runs workflows under the target repository's root `.github/workflows/`.
 
-Taken from the origin project's `main` at commit `adf82b1` (2026-12-23). A
-refresh replaces that line with the new commit. `scripts/watchdog.sh` and
-`scripts/reopen-changelog.sh` additionally carry one fix each from muninn.io
-(December 2026); a refresh keeps them until the origin project has them too.
-The action pins move in between: Dependabot proposes their updates once a month
-([`.github/dependabot.yml`](../.github/dependabot.yml)), so a pin may be newer
-than that commit.
+A template can combine fixes verified in different projects. Preserve the
+reason for each change. Follow [ADR-0002](../docs/adr/0002-templates-are-copies.md)
+for verification evidence.
+The action pins move independently through [Dependabot](../.github/dependabot.yml).
+Keep the update policy of [ADR-0006](../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)
+when porting changes.
 
-The update policy of [ADR-0006](../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)
-was written here first; muninn.io is adopting it, and none of it has run on a
-schedule yet: `update-lockfile.sh`,
-`lockfile-maintenance.yml`, the age check and assignment in
-`dependabot-auto-merge.yml` and `tool-pins.yml`, the groups and the cooldown in
-`dependabot.yml`, the 48 hours in `tool-pins.sh`, and `watchdog.sh` without its
-check for a second schedule. A refresh from the origin
-project must not undo it.
-
-`security-updates.yml`, `security-release.yml`, the three `security-*.sh`,
-`binary-pins.env`, `binary-pins.yml`, `binary-pins.sh`, `fetch-telegraf.sh`, and
-what belongs to them in `dev-catchup.yml`, `release-dispatch.yml`,
-`auto-release-check.sh` and `watchdog.sh` come from muninn.io (December 2026).
-The workflows have run in muninn.io, but had nothing to update or release yet
-(2026-12-29): opening their pull request, `fetch-telegraf.sh`, and starting the
-release through `release-dispatch.yml` and `auto-release-check.sh` are untested
-there. So are `action-update.sh` and its step in `dependabot-auto-merge.yml`
-(2026-12-30), which need a Dependabot pull request for an action. The step
-`cargo lint-code` in `ci.yml` comes from there too, and has run through a release.
+The security update and release workflows ran with nothing to update or
+release on 2026-12-29. The paths that open a pull request, fetch a candidate
+binary and start a security release still needed a live run. The action update
+step also needed a Dependabot pull request on 2026-12-30.
 
 The order in which to bring them in — and what has to exist before each one can
 work — is [`standard/build.md`](../standard/build.md). Copying everything at
@@ -42,9 +27,9 @@ read than the build order does.
 
 | Template | Destination in the project | Adjust |
 |---|---|---|
-| `.github/workflows/*.yml` | `.github/workflows/` | placeholders; the `integration` job in `ci.yml` |
+| `.github/workflows/*.yml` | `.github/workflows/` | placeholders; supply the integration fixtures and health checks |
 | `.github/dependabot.yml` | `.github/dependabot.yml` | ecosystems the project does not have |
-| `binary-pins.env` | repository root | the programs the image downloads; comments only if there are none |
+| `binary-pins.env` | repository root | add the pins for programs the image downloads |
 | `.github/tool-pins.env` | `.github/tool-pins.env` | nothing; `tool-pins.yml` moves the values |
 | `scripts/*.sh`, `scripts/*.py` | `scripts/` | `__CRATE_PREFIX__` in `auto-release-check.sh`; the parts marked `# TEMPLATE:` |
 | `deny.toml` | `deny.toml` | the licence allow-list, the banned crates |
@@ -72,8 +57,7 @@ afterwards.
 | `__RELEASE_APP_SLUG__` | the release app's slug, used only as the local git identity before a commit is recreated through the API | `release.yml`, `release-dispatch.yml` |
 | `__CRATE_PREFIX__` | prefix shared by the workspace's own crates, so the automatic changelog entry lists dependencies and not the workspace's version bump | `scripts/auto-release-check.sh` |
 
-Nothing validates these values, so keep to what the origin project's literals
-were:
+Check the profile values against the following constraints before substitution:
 
 - `__IMAGE_NAME__` matches `^[a-z0-9]+([._-][a-z0-9]+)*$` — no `/`, no
   uppercase. It ends up in registry references, in a file name and inside
@@ -94,10 +78,14 @@ were:
 Some places are marked `# TEMPLATE:` instead of carrying a placeholder, because
 they need rewriting rather than a name: the binary pin files, the Telegraf and
 base image parts of `security-update.sh`, `auto-release-check.sh` and
-`security-updates.yml`, the `integration` job in `ci.yml`, and the operating
-advice in `release.yml`'s release notes. `grep -rn 'TEMPLATE:'` lists them.
+`security-updates.yml`, and the integration setup in `ci.yml`. `grep -rn 'TEMPLATE:'` lists them.
 
-Some comments point into the origin project's documents. Read them as follows:
+The integration job loads the tested image and waits for Compose services.
+Define a health check for each service that needs time to become ready.
+Supply any test fixtures before the Compose step and keep deployment advice
+in the project's release notes.
+
+Some comments refer to the adopting project's documents. Read them as follows:
 
 | A comment says | Here it is |
 |---|---|
@@ -107,10 +95,6 @@ Some comments point into the origin project's documents. Read them as follows:
 | `docs/ci-cd.md` without a section, or "repository settings" | your own pipeline document; the requirements in [`standard/requirements/`](../standard/requirements/) say what it covers |
 | `docs/releasing.md` | your release runbook; [`standard/requirements/05-release.md`](../standard/requirements/05-release.md) is the flow it describes |
 | `docs/versioning.md` | your project's versioning policy, if it has one |
-
-Comments that name the origin project or one of its issues (`huginn.io#51`) are
-records of the incident that produced a rule. Leave them; they are not
-placeholders.
 
 ## Decisions you take over with the files
 
@@ -133,11 +117,9 @@ name here; all are argued in [`standard/principles.md`](../standard/principles.m
 (Settings → Rules → Rulesets → New ruleset → Import a ruleset). They are for
 the maintainer: an agent does not change repository settings.
 
-- Every parameter is as GitHub's API returns it for the origin project's
-  live rulesets, including those that look like defaults
+- Keep the explicit parameters from the GitHub API, including defaults
   (`require_extra_approval_for_unattributed_changes`, an empty
-  `required_reviewers`). Leaving one out lets the import pick a default the
-  origin project does not have.
+  `required_reviewers`). Leaving one out can change the imported policy.
 - `integration_id` 15368 is GitHub Actions, the same number in every
   repository. It pins each required check to the app that must report it.
 - `release-tags.json` carries `"actor_id": 0`. Replace it with the release

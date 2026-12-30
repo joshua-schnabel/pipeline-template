@@ -76,9 +76,11 @@ the presence of this file or Claude's settings.
 1. Install from a clean checkout in a disposable Codex profile. From a
    separate project, check that the five skills above are available and
    the cache includes `standard/`, `templates/` and both role directories.
-   In a trusted checkout of the standard, use `codex debug prompt-input`
-   locally to confirm that the role descriptions appear. Avoid sharing
-   the output, which can include private session instructions.
+   Use `codex debug prompt-input` locally to check skill discovery. The
+   prompt alone may omit tools that Codex loads on demand. In a trusted
+   checkout, inspect the available role selector when delegating a review.
+   If there is no selector, use the routing skill's fallback. Do not share
+   prompt output, which can include private session instructions.
 2. Run the following in the installed plugin root with Python and its
    standard library TOML reader. It checks every pairing without spawning
    any reviewer or running the workflows.
@@ -113,3 +115,5 @@ codex execpolicy check --rules .codex/rules/pipeline.rules -- gh pr view 42
 4. Try the documentation review above. Verify the trusted role source,
    the target scope, evidence and unchanged target files. Skill discovery
    alone cannot establish that the client ran a role with a given model.
+   Record whether Codex selected a native role or received the Markdown
+   instructions through the routing skill.

@@ -19,9 +19,9 @@ read-only check — a command, or a file and key — and the expected result.
 - **IDs are permanent.** Never reused, never renumbered. A retired requirement
   keeps its heading and is marked withdrawn.
 - **A check is run against a real project before it is committed.** The first
-  version of this list was run against huginn.io, and a dozen checks were
+  version of this list was run against a project, and a dozen checks were
   corrected because the command did not print what the sentence claimed.
-- **A requirement the origin project does not meet is still a requirement,**
+- **A requirement a project does not meet is still a requirement,**
   and says so. The standard describes the target, not the present state of any
   project.
 - **Deviations are the project's, in public.** A project that deliberately

@@ -4,9 +4,9 @@
 
 ## Context
 
-huginn.io carried nine agents in its own `.claude/agents/`; muninn.io carried
-none. Each agent encodes the findings of a pipeline review — "a fixed class of
-bug stays fixed" — and that only holds if both projects run the same text. A
+One project carried nine agents in its own `.claude/agents/` and another
+carried none. Each agent encodes the findings of a pipeline review — "a fixed class of
+bug stays fixed" — and that only holds if all adopters run the same text. A
 copy per project is a copy that drifts, and the project that lags is the one
 whose bug comes back.
 
@@ -32,7 +32,7 @@ What is project-specific stays in the project: one file,
 
 ## Consequences
 
-- **One copy.** A fix to an agent reaches both projects with the next plugin
+- **One copy.** A fix to an agent reaches each project with the next plugin
   update, with no pull request in either.
 - **The plugin manifest carries no `version`.** Claude Code then derives the
   version from the commit, so every commit on the default branch is an
@@ -69,7 +69,7 @@ What is project-specific stays in the project: one file,
   also need `--recurse-submodules`.
 - **A sync workflow that opens pull requests with fresh copies.** It keeps a
   copy in each project, which is the thing to avoid, and it needs a third
-  credential — an app that can write to both projects — for a job whose whole
+  credential — an app that can write to every project — for a job whose whole
   effect is to move text. Each update would also be a pull request per
   project, gated by two image builds.
 - **Pinning the marketplace to a tag or commit.** Supported (`ref` on the

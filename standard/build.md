@@ -18,16 +18,15 @@ create it first.
 | A Cargo workspace; `[workspace.package]` with `version` and `rust-version`; path dependencies without `version =` | version gate, MSRV, version stamp |
 | `Cargo.lock` committed | every `--locked` job |
 | A `Dockerfile` whose `FROM` lines carry tag and digest | build, Dependabot, automatic release |
-| `docker-compose.integration.yml` that can run with `--no-build`, and `scripts/integration-test.sh` | integration job |
+| `docker-compose.integration.yml` with health checks for services that need time to start, and `scripts/integration-test.sh` | integration job |
 | `CHANGELOG.md` in Keep-a-Changelog shape: `## [Unreleased]` on top, compare links at the bottom | version gate, release, housekeeping |
 | `.cargo/config.toml` with aliases for the gate commands, `lint-code` of [`RUST-06`](languages/rust.md) among them | local runs, documentation |
 | `main` as default branch and `dev` beside it | everything |
 
 ## Versions in the templates
 
-The templates are a snapshot ([`templates/README.md`](../templates/README.md)
-says of which commit). Their versions are not a recommendation, and none is
-"the standard's version". What moves them once the files are in the project:
+The [templates](../templates/README.md) carry starting pins.
+The project owns the versions after adoption. What moves each pin:
 
 | Pin | Moved by |
 |---|---|
@@ -130,7 +129,9 @@ ruleset).
 1. Copy `lockfile-maintenance.yml`, `update-lockfile.sh`, `tool-pins.yml`, `advisories.yml`,
    `image-scan.yml`, `watchdog.yml` and `watchdog.sh`, `security-updates.yml` and
    `security-update.sh`, and, if the image downloads a program,
-   `binary-pins.yml`, `binary-pins.sh` and `fetch-telegraf.sh`.
+   `binary-pins.yml`, `binary-pins.sh` and the fetch script for that program.
+   Populate `binary-pins.env` with verified pins before enabling the workflow.
+   The optional Telegraf example uses `fetch-telegraf.sh`.
 2. Release once more. Schedules run the default branch's copy, so these
    workflows do nothing until a release contains them.
 

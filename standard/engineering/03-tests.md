@@ -13,7 +13,7 @@ floor for coverage are `SRC-02` and `SRC-05`. Form and admission:
   shows that something does *not* happen, such as a process that keeps running, or
   the pause is part of what a stand-in sends.
 - **Why:** a fixed wait fails on a loaded runner and wastes time on every other one.
-  One of 150 ms did, under a parallel build (huginn.io).
+  One of 150 ms did, under a parallel build.
 
 ### TEST-02 · MUST · No test needs a service outside the project's control
 
@@ -36,7 +36,7 @@ floor for coverage are `SRC-02` and `SRC-05`. Form and admission:
   the pipeline (`TEST-06`).
 - **Why:** a program whose main function returned at once monitored nothing for
   months while every test passed. The tests ran its code inside their own process,
-  which lived on (huginn.io).
+  which lived on.
 
 ### TEST-04 · MUST · Tests that change shared state do not run beside each other
 
