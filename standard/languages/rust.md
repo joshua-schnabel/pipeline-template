@@ -97,20 +97,21 @@ enable these lints. Where a lint fires on one platform only, `#[allow]` is right
 - **Template:** `deny.toml`.
 - **Why:** `SEC-08`. `cargo deny` stops it when a dependency brings it in.
 
-### RUST-09 · MUST · Outside text is logged with `?`, not with `%`
+### RUST-09 · MUST · Outside text is escaped before `%` or a message logs it
 
-- **Check:** `grep -rnE '(trace|debug|info|warn|error)!\(' -A6 --include='*.rs' .`, and
-  look at the fields that hold text from outside.
-- **Expect:** such a field is written `body = ?text`, or the text was escaped before.
+- **Check:** `grep -rnE '(= *|[(,] *)%[a-z_]' --include='*.rs' .` for the `%` fields, and
+  a look at the log messages that insert a value. Follow those that hold text from
+  outside, errors that quote it included.
+- **Expect:** the field is written `body = ?text`, or the text was escaped before.
 - **Why:** `SEC-05`. `tracing-subscriber` writes a `%` field as it is, line breaks and
   escape sequences included. It escapes the message, but not line breaks in it.
   Measured on 2026-12-30.
 
-### RUST-10 · MUST · No `sleep` stands before an assertion
+### RUST-10 · MUST · A `sleep` in a test is the pause of a loop with a deadline
 
 - **Check:** `grep -rnE 'sleep\(' --include='*.rs' .`, and look at those in test code.
-- **Expect:** `TEST-01`: the sleep is the pause inside a loop with a deadline.
-  `tokio::time::timeout` around a receiver or a loop does the same. In a test of time
+- **Expect:** none that a later assertion relies on, except in the two cases
+  `TEST-01` names. `tokio::time::timeout` around a receiver or a loop does the same. In a test of time
   itself, `tokio::time::pause` replaces waiting.
 - **Why:** `TEST-01`.
 
@@ -128,8 +129,17 @@ enable these lints. Where a lint fires on one platform only, `#[allow]` is right
 
 ### RUST-13 · MUST · Crates depend on each other in the documented direction
 
-- **Check:** `grep -nE 'workspace = true|path = ' Cargo.toml */Cargo.toml crates/*/Cargo.toml`,
-  and keep the workspace's own crates.
+- **Check:** `grep -nE '^<prefix>[a-z-]* *=|^<prefix>[a-z-]*\.workspace' */Cargo.toml crates/*/Cargo.toml`,
+  with the prefix the workspace's crates share.
 - **Expect:** `ARCH-01`. Cargo refuses a cycle, but not a direction nobody wanted.
   Only the binary crate depends on all others.
 - **Why:** `ARCH-01`.
+
+### RUST-14 · MUST · No test returns early for want of something
+
+- **Check:** `grep -rniE 'skip' --include='*.rs' .`, and look for `return` in tests.
+- **Expect:** the precondition's absence panics when the variable `CI` is set, or the
+  test carries `#[ignore = "<what it needs>"]` and something runs it with
+  `--include-ignored`.
+- **Why:** `TEST-06`. `cargo test` hides the output of a test that passed, so a
+  printed "SKIP" is never seen.

@@ -35,8 +35,8 @@ and admission:
   read what is reported when that check could not be carried out: an error, a timeout,
   an answer that makes no sense. Find the tests for it.
 - **Expect:** the failure is visible as one, and the value is absent or says "failed".
-  It is not zero, not the last good value and not a default that looks fine. A test
-  covers it.
+  It is not zero and not a default that looks fine. A last good value is kept only
+  with the time it is from beside it. A test covers it.
 - **Why:** "0 updates pending" after a failed check cannot be told from good news, and
   no alarm rule can repair that afterwards.
 
@@ -45,7 +45,8 @@ and admission:
 - **Check:** follow the start from reading the configuration to the first connection,
   listener for users or child process.
 - **Expect:** an invalid value ends the program before that, with a message that names
-  the key, and an exit code other than zero. A port that is taken ends it as well.
+  the key, and an exit code other than zero. That holds for values from the
+  environment as well as from the file. A port that is taken ends it too.
 - **Why:** an error at the start is seen by whoever started it. The same one an hour
   later is seen by nobody.
 

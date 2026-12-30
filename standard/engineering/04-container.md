@@ -15,7 +15,8 @@ records these as deviations. Form and admission:
 ### CONT-02 · MUST · The documented way to run it takes away what it does not need
 
 - **Check:** read every compose file and every `docker run` the project offers its
-  users, for the project's own container.
+  users for running the service. A one-off command such as a check of the
+  configuration is not meant.
 - **Expect:** a read-only root file system, all capabilities dropped,
   `no-new-privileges`, never `--privileged`. A path it has to write is a `tmpfs` or a
   volume, named one by one. What a project has to add back is a decision with a
