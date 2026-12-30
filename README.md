@@ -1,13 +1,13 @@
 # pipeline-template
 
-The CI/CD standard shared by [huginn.io](https://github.com/joshua-schnabel/huginn.io)
-and [muninn.io](https://github.com/joshua-schnabel/muninn.io): a pipeline that
-keeps a released Rust project current **without its maintainer**, and asks for
-a person only when something needs a decision or is broken.
+A project-agnostic CI/CD standard for Rust workspaces that ship container
+images on GitHub. It automates dependency updates, tests and releases and
+asks for a maintainer's decision when a change needs review or a gate fails.
 
-This repository holds the standard itself, the files to build it from, and the
-agents and skills that work with it. It is written to be used by an AI agent
-that has never seen either project.
+The [standard](standard/README.md) defines the requirements. The [templates](templates/README.md)
+supply the shared workflow steps. Each project provides its own names in its
+[profile](standard/profile.md), its integration tests and its deployment guidance.
+The same agents and skills work across projects.
 
 ## What you can do with it
 

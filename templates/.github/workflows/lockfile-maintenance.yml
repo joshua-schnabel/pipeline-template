@@ -3,13 +3,13 @@ name: Lockfile maintenance
 # A weekly `cargo update` against `dev`, opened as one pull request that runs
 # the full pipeline like any other.
 #
-# Dependabot covers direct dependencies only, by decision (dependabot.yml,
-# #33/#36), and its security updates come from the GitHub Advisory Database,
+# Dependabot covers direct dependencies only, by decision (dependabot.yml),
+# and its security updates come from the GitHub Advisory Database,
 # which does not carry every RustSec advisory. Between the two, transitive
 # crates went unpatched: on 2026-10-25 nine RustSec advisories applied to `dev`,
 # four of them in crates Dependabot never proposes and five that it could not
 # see at all. A full `cargo update` reaches every crate in the graph, and Cargo
-# resolves that graph itself — the inconsistent lockfile #33 produced came from
+# resolves that graph itself — an inconsistent lockfile once came from
 # Dependabot's updater editing it crate by crate, not from Cargo.
 #
 # ── The MSRV floor ────────────────────────────────────────────────────────

@@ -62,8 +62,10 @@ that does:
 3. **Bring the plugin to `T`.** Agents and skills reach the project through the
    plugin ([ADR-0001](../docs/adr/0001-agents-and-skills-ship-as-a-plugin.md)),
    not through the sync. If the installed copy is older, ask the user to run
-   `claude plugin update pipeline@pipeline-template` (Codex: [`docs/codex.md`](../docs/codex.md))
-   and to start a new session, then continue.
+   the update for their client. In Claude Code use
+   `claude plugin update pipeline@pipeline-template`. In Codex follow the
+   [installation steps](../docs/codex.md#install) from the trusted checkout
+   at `T`. Start a new session and verify the installed files before continuing.
 4. **List what changed.** Read the changes between the marker `B` and `T`,
    from a clone in a scratch directory or through the API:
 
@@ -111,6 +113,8 @@ that does:
        read the message as well as any `.rej` file, port the rest by hand,
        and delete the `.rej` files. A hunk whose context holds a placeholder
        will not apply; port it by hand, with the names from the profile;
+     - **`binary-pins.env`** — keep the project's verified versions and
+       checksums. Port any changes to the format by hand.
      - **`.claude/settings.json`** — merge by hand into the project's file;
        keep its `deny` block whole;
      - **`pipeline-profile.yml`** — a new key is added to the project's
@@ -118,6 +122,8 @@ that does:
      - **`rulesets/*.json`** — not in the project; a change is a maintainer
        step;
      - **`templates/README.md`** — background.
+   - Keep project-specific fixtures, readiness checks and release advice.
+     When a template drops an example, check the project's replacement by hand.
    - A project file that differs from the template on purpose (its own
      integration job, a recorded deviation) keeps its difference. Port the
      intent, not the bytes.

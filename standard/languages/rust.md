@@ -93,7 +93,7 @@ enable these lints. Where a lint fires on one platform only, `#[allow]` is right
     -D clippy::allow_attributes_without_reason"""
   ```
 
-- **Why:** until 2026-12-30 both projects had `RUST-01` only as a sentence in
+- **Why:** until 2026-12-30 two projects had `RUST-01` only as a sentence in
   `AGENTS.md`. The code followed it, but a violation would have passed CI.
 
 ### RUST-07 · MUST · Every configuration struct denies unknown fields

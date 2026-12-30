@@ -5,7 +5,7 @@ A specification for a CI/CD pipeline that keeps a released Rust project current
 and verified unattended, and a human hears about it only when something needs a
 decision.
 
-It is written for an agent that has never seen the projects it came from. Plain
+An agent can use it in a project it has never seen. Plain
 Markdown, no tool assumed: every check is a shell command or a file and key to
 look at.
 
@@ -105,9 +105,9 @@ project that differs — no image, another registry, another language — record
 the difference under `deviations` in its [profile](profile.md), and the audit
 reports those requirements as `N/A`.
 
-## Where it comes from
+## Project independence
 
-The standard was extracted from
-[huginn.io](https://github.com/joshua-schnabel/huginn.io), where each rule was
-added after the incident it prevents. Dates and issue numbers in the text refer
-to that project's history. They are records, not claims about the present.
+The standard and templates describe the shared requirements. Each adopter
+supplies its own profile, integration fixtures and operating instructions.
+Incident notes explain the failure and the rule it led to without identifying
+the repository. They describe past events.

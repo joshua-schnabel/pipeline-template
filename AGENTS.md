@@ -4,7 +4,7 @@ How to work in **pipeline-template**. Read it first, whatever tool you are.
 
 ## 1. What this repository is
 
-The CI/CD standard shared by huginn.io and muninn.io, same maintainer. It holds
+A project-agnostic CI/CD standard for Rust workspaces on GitHub. It holds
 a specification (`standard/`), the files to build it from (`templates/`), and
 the agents and skills that work with it (`agents/`, `skills/`).
 [`README.md`](README.md) has the map.
@@ -64,8 +64,7 @@ number in their area.
 
 ## 5. Templates
 
-`templates/` is a copy of the origin project's pipeline files with its names
-replaced by placeholders ([`templates/README.md`](templates/README.md)).
+`templates/` holds project-agnostic copies of pipeline files ([`templates/README.md`](templates/README.md)).
 
 - **A fix is made in a project first**, where the gates can run it, and
   copied here once it is on that project's `main`. A template that was never
@@ -76,9 +75,8 @@ replaced by placeholders ([`templates/README.md`](templates/README.md)).
 - **Keep the comments.** They record the incident behind each rule.
 - **After changing a template:** `actionlint` over
   `templates/.github/workflows/`, `shellcheck --severity=warning
-  templates/scripts/*.sh`, and `grep -rnE "huginn|muninn" templates/` — what
-  that prints must be a record of an incident in a comment, or sit inside a
-  job or block whose header comment carries `# TEMPLATE:`. Nothing else.
+  templates/scripts/*.sh`. Search the whole tree for the source project's
+  name, aliases, URLs and identifiers. Check test data and comments too.
 - **A new third-party action** is a decision for the maintainer: it needs an
   entry in every project's allowed list.
 
@@ -88,9 +86,10 @@ replaced by placeholders ([`templates/README.md`](templates/README.md)).
   first one to be "simplified" away.
 - **No version number in prose.** Name the field that holds it. Two
   exceptions, both dated: a historical incident and a measurement.
-- **No project names in `standard/`, `agents/` or `skills/`,** except where
-  the text records where a rule came from. Project-specific names come from
-  the project's profile ([`standard/profile.md`](standard/profile.md)).
+- **Keep the entire repository project-agnostic** ([ADR-0009](docs/adr/0009-shared-files-are-project-agnostic.md)). Omit adopter names, URLs,
+  issue numbers and identifiers even in historical examples. Preserve the
+  reason for each rule. Use placeholders for project values and resolve them
+  from the target profile ([`standard/profile.md`](standard/profile.md)).
 - **Paths.** Agents and skills refer to the standard as
   `${CLAUDE_PLUGIN_ROOT}/standard/…`, which Claude Code resolves to the
   installed plugin. Files in `standard/` use relative links, so they read

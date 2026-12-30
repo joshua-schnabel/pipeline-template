@@ -6,7 +6,8 @@ description: Build the standard CI/CD pipeline in a Rust project that does not h
 # Build the pipeline in a project
 
 In Codex, resolve `${CLAUDE_PLUGIN_ROOT}` from this trusted skill's directory
-(`../..`). Keep the target project as the working directory.
+(`../..`). Keep the target project as the working directory. Use
+[pipeline-agent](../pipeline-agent/SKILL.md) for any requested review.
 
 The standard is at `${CLAUDE_PLUGIN_ROOT}/standard/`, the files to copy at
 `${CLAUDE_PLUGIN_ROOT}/templates/`. This skill does not repeat either. It says

@@ -30,8 +30,8 @@ records these as deviations. Form and admission:
 - **Expect:** the same four. Better still, the test reads them back with
   `docker inspect`.
 - **Why:** a read-only file system broke a command that wrote to `/tmp`, and only
-  the restricted test showed it (muninn.io). The other project's test ran without
-  restrictions while the documentation promised them (huginn.io).
+  the restricted test showed it. Another test ran without
+  restrictions while the documentation promised them.
 
 ### CONT-04 · MUST · The image checks its own health, with its own program
 

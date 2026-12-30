@@ -97,6 +97,6 @@ bytes that ship.
   so it can be neither `:dev`, `:latest` nor a version. The job has no environment
   and no secret besides `GITHUB_TOKEN`.
 - **Template:** job `branch-image` in `ci.yml`, for `feature/`, `fix/` and `chore/`
-  branches, to ghcr.io only. Run once in muninn.io (2026-12-30).
+  branches, to ghcr.io only. Run once in a project (2026-12-30).
 - **Why:** an unfinished feature has to be tried out before it reaches `dev`
   (`BR-10`).

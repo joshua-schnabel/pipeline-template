@@ -114,7 +114,7 @@ Everything that judges the tree before an image exists. All of it sits behind
   attempts, and after a time-out the git lock files in the advisory-database
   clones removed. Each job's `timeout-minutes` leaves room for every attempt
   of every call.
-- **Why:** the fetch hung twice in three days in the origin project
+- **Why:** the fetch hung twice in three days in one project
   (2026-12-18): once it skipped the whole release stage, once it blocked the
   housekeeping pull request for three days. A rerun passed both times. A
   killed fetch left `.git/shallow.lock` behind, so a plain retry would fail

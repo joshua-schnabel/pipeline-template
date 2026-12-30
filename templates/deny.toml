@@ -38,7 +38,7 @@ ignore = []
 # Confidence threshold for license text matching
 confidence-threshold = 0.8
 # Explicitly allowed SPDX license identifiers
-# Every entry here is matched by at least one crate in the tree. cargo-deny
+# Tailor this list to the project's dependency tree. cargo-deny
 # reports an unmatched allowance as `license-not-encountered`, and the rule is to
 # act on it rather than let the list grow into a set of permissions nobody
 # examined — the same reasoning that removed the "OpenSSL" entry (audit F-06),
@@ -80,7 +80,7 @@ allow-wildcard-paths = true
 # List of crates that must never be used. A stated policy that nothing
 # enforces holds only until a transitive dependency flips a default feature;
 # an entry here turns it into a build failure. The two below are RUST-08 of the
-# standard. The origin project also bans `native-tls` and `tokio-native-tls`.
+# standard. Add project-specific bans as needed.
 #   { name = "<crate>", reason = "<the policy it enforces, and where it is written down>" },
 deny = [
     { name = "openssl", reason = "one TLS implementation, and it is rustls" },

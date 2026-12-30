@@ -7,7 +7,7 @@
 # stops crate resolution). Twice in three days the fetch hung until cargo-deny
 # gave up after five minutes: in `ci.yml` on `main` during the v1.1.7 release
 # (2026-12-18), and in the base-tree comparison of the housekeeping PR
-# huginn.io#183 that same evening, which then sat blocked for three days.
+# that same evening, which then sat blocked for three days.
 # Both times a rerun passed. A normal run finishes in seconds, so an attempt
 # that runs past the limit is taken for a hung fetch, stopped and started
 # again.

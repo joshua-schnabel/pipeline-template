@@ -32,9 +32,8 @@ name: Release
 #
 # The same GITHUB_TOKEN rule is why ci.yml's `tag` job pushes the tag with a
 # release-app token: GitHub does not start a workflow from an event that
-# GITHUB_TOKEN created, so a tag pushed with it fires nothing here. muninn.io shipped with the same wiring and
-# its v0.1.0 got its image, its mirror and its tag, and no Release at all,
-# because of exactly that.
+# GITHUB_TOKEN created. A release once published its image, mirror and tag
+# but never created a GitHub Release because the tag used that token.
 #
 # workflow_dispatch is the way back in when that happens — and the way to rebuild
 # a Release whose run failed halfway. It takes an existing tag and does the same
@@ -123,8 +122,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       # The pin is read from the tag's own .github/tool-pins.env, so the report
       # is built with the tools that release was tested with. A tag from before
-      # that file existed (in the origin project, v1.1.8 and older) has no pin
-      # to read, and this job fails for it — re-running such a release needs
+      # that file existed has no pin to read. Re-running such a release needs
       # the old pin by hand.
       - name: Read the cargo-llvm-cov pin
         id: pin
@@ -422,11 +420,7 @@ jobs:
             echo "docker pull ${GHCR_REPO}:${V}"
             echo '```'
             echo ""
-            # TEMPLATE: the three lines below are the origin project's
-            # operating advice. Replace them with your own, or delete them.
-            echo "The image is distroless and runs as nonroot. Mount the config"
-            echo "read-only and the InfluxDB token as a file — see"
-            echo "[\`docs/hardening.md\`](https://github.com/${GITHUB_REPOSITORY}/blob/v${V}/docs/hardening.md)."
+            # TEMPLATE: add deployment advice here only if the project supplies it.
           } >> notes.md
           if [ -n "$DIGEST" ]; then
             {

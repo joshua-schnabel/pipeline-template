@@ -27,29 +27,31 @@ file equality.
 - **Projects may differ where they have to** — the integration job is each
   project's own — without forking a shared workflow.
 - **Drift is expected, and the audit is what bounds it.** A fix made in one
-  project does not reach the other by itself. The route is: fix in a project,
+  project does not reach other projects by itself. The route is: fix in a project,
   copy to `templates/` once it has run on that project's `main`, audit the
-  other project, port the difference. The way back, from here into the
+  adopting project, port the difference. The way back, from here into the
   projects, is [ADR-0007](0007-projects-pull-the-standard.md).
-- **Templates lag the origin project.** They are refreshed deliberately, and
-  each refresh says which commit it was taken from. The one exception is the
-  action pins: Dependabot moves them monthly, with a cooldown longer than one
+- **Templates can lag the projects that supply fixes.** Record the source
+  commit and gate results in the adopting project's review. In this repository
+  describe the checks and their outcome without naming the project or its
+  commits ([ADR-0009](0009-shared-files-are-project-agnostic.md)). Action pins
+  move separately: Dependabot moves them monthly, with a cooldown longer than one
   interval, so the projects' own Dependabot has offered the same bump at
   least one run earlier. Offered is not merged, so the maintainer merges a
-  template bump by hand once the same pin is on the origin project's `dev`. A copy taken from a project should not start with pins the project
+  template bump by hand once the same pin is on an adopting project's `dev`. A copy taken from a project should not start with pins the project
   has already left behind.
 
 ### Rejected
 
 - **Reusable workflows called from this repository.** A called workflow runs
   with the caller's secrets and permissions, so a change merged here would run
-  beside both projects' registry tokens and app keys without passing either
-  project's gates. Pinning the call to a commit restores the review but then
+  beside each caller's registry tokens and app keys without passing its
+  gates. Pinning the call to a commit restores the review but then
   each update is a pull request per project anyway — the copy, with an
   indirection. Environment secrets, required-check names and the allowed
   actions list all become harder to reason about across the call.
 - **A generator that renders workflows from a model.** More machinery than
-  two projects justify, and generated workflows lose the comments that carry
+  the projects justify, and generated workflows lose the comments that carry
   the reasons.
 - **Diffing project files against the templates as the audit.** It reports
   every harmless difference and misses a file that matches while a setting
@@ -57,7 +59,7 @@ file equality.
 
 ### Revisit when
 
-- a third project adopts the standard and porting fixes by hand stops being
+- enough projects adopt the standard that porting fixes by hand stops being
   cheap;
 - GitHub lets a called workflow be constrained to less than the caller's
   secrets in a way that makes the call safe to track by branch.

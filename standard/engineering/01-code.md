@@ -10,7 +10,7 @@ they are here: [ADR-0005](../../docs/adr/0005-engineering-rules-join-the-standar
 - **Expect:** product code hands a failure to its caller. It aborts only where the
   condition cannot occur, and a comment at that place says why it cannot. Tests
   may abort.
-- **Why:** both projects are supervisors or monitors that run unattended. A
+- **Why:** a supervisor or monitor can run unattended for months. A
   bad answer from outside must not take down the process that reports it.
 
 ### CODE-02 · MUST · Bypassing the language's safety checks is an argued exception

@@ -5,8 +5,8 @@
 ## Context
 
 [ADR-0002](0002-templates-are-copies.md) sends fixes one way: from a project
-into `templates/`, then by audit into the other project. Nothing described the
-way back. A requirement added here, a template fix taken from the other
+into `templates/`, then by audit into other projects. Nothing described the
+way back. A requirement added here, a template fix taken from another
 project, or a change the maintainer made here first
 ([ADR-0006](0006-updates-wait-48-hours-critical-fixes-do-not.md)) reached a
 project only if someone thought to look.

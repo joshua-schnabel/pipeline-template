@@ -12,7 +12,7 @@
 # monthly schedule with a short cooldown, so any version proposed here was
 # already offered to them at least one run earlier (docs/adr/0002). Offered,
 # not merged: nothing here is auto-merged, and the maintainer merges a bump
-# once the same pin is on the origin project's `dev`.
+# once the same pin is on an adopting project's `dev`.
 version: 2
 updates:
   - package-ecosystem: github-actions
