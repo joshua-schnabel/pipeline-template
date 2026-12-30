@@ -30,7 +30,8 @@ The workflows have run in muninn.io, but had nothing to update or release yet
 (2026-12-29): opening their pull request, `fetch-telegraf.sh`, and starting the
 release through `release-dispatch.yml` and `auto-release-check.sh` are untested
 there. So are `action-update.sh` and its step in `dependabot-auto-merge.yml`
-(2026-12-30), which need a Dependabot pull request for an action.
+(2026-12-30), which need a Dependabot pull request for an action. The step
+`cargo lint-code` in `ci.yml` comes from there too, and has run through a release.
 
 The order in which to bring them in — and what has to exist before each one can
 work — is [`standard/build.md`](../standard/build.md). Copying everything at
@@ -55,7 +56,7 @@ read than the build order does.
 
 Not provided, because they are the project's own: `Dockerfile`,
 `docker-compose.integration.yml`, `scripts/integration-test.sh`, `CHANGELOG.md`,
-`.cargo/config.toml`, and the documents the profile names. What the pipeline
+`.cargo/config.toml` (`ci.yml` calls its alias `lint-code`), and the documents the profile names. What the pipeline
 expects of each is in [`standard/build.md`](../standard/build.md).
 
 ## Placeholders

@@ -20,7 +20,7 @@ create it first.
 | A `Dockerfile` whose `FROM` lines carry tag and digest | build, Dependabot, automatic release |
 | `docker-compose.integration.yml` that can run with `--no-build`, and `scripts/integration-test.sh` | integration job |
 | `CHANGELOG.md` in Keep-a-Changelog shape: `## [Unreleased]` on top, compare links at the bottom | version gate, release, housekeeping |
-| `.cargo/config.toml` with aliases for the gate commands | local runs, documentation |
+| `.cargo/config.toml` with aliases for the gate commands, `lint-code` of [`RUST-06`](languages/rust.md) among them | local runs, documentation |
 | `main` as default branch and `dev` beside it | everything |
 
 ## Versions in the templates
@@ -73,9 +73,8 @@ database tag is the one pin left to a human.
 5. Run locally: the gate commands, `python3 scripts/test-release-version.py`,
    `shellcheck --severity=warning scripts/*.sh`, `actionlint`, `cargo deny check`.
 
-The templates do not run the lints of [`languages/rust.md`](languages/rust.md) yet
-(2026-12-30). Until they do, add its command to the `check` job and as an alias
-(`RUST-06`).
+Before that, add the alias `lint-code` of
+[`RUST-06`](languages/rust.md) to `.cargo/config.toml`: `ci.yml` calls it.
 
 On a pull request the `push`, `publish`, `attest` and `tag` jobs skip, so
 nothing needs a secret yet. In compare mode the image scan looks for a

@@ -63,7 +63,7 @@ Most of it does not depend on the language. The parts that do:
 | Rust-bound | Requirements | Templates |
 |---|---|---|
 | The source gate: format, lints, tests on stable and beta, MSRV, coverage, `cargo deny` | `GATE-10`, `SRC-01` to `SRC-06`, `SRC-09`, `SRC-12`, `SRC-13`, `DOC-09` (the `.cargo/config.toml` aliases) | `ci.yml` (source stage), `deny.toml`, `deny-new-advisories.sh`, `cargo-deny-retry.sh` |
-| The engineering rules' Rust form | `RUST-*` | `deny.toml` (the bans of `RUST-08`), otherwise none yet |
+| The engineering rules' Rust form | `RUST-*` | `ci.yml` (the step `cargo lint-code`), `deny.toml` (the bans of `RUST-08`) |
 | The version stamp, into `Cargo.toml` and `Cargo.lock`, and the version order it is checked against | `SRC-07`, `SRC-08` | `set-workspace-version.sh`, `release-version.py`, `test-release-version.py` |
 | Dependency updates for crates: Dependabot's `cargo` ecosystem, and the weekly `cargo update` held to the MSRV | the `cargo` part of `DEP-01` and `DEP-03`, `DEP-07` to `DEP-11` | `dependabot.yml` (its `cargo` block), the crate age check in `dependabot-auto-merge.yml`, `lockfile-maintenance.yml`, `update-lockfile.sh` |
 | Finding and updating a vulnerable crate; the base image part names no language | the crate part of `DEP-15`, `DEP-16` and `AUTO-09` | `security-findings.sh`, `security-update.sh`, `security-release-due.sh`, `security-updates.yml`, `security-release.yml` |

@@ -75,10 +75,24 @@ enable these lints. Where a lint fires on one platform only, `#[allow]` is right
 
 ### RUST-06 · MUST · CI runs these lints
 
-- **Check:** `grep -nE "unwrap_used|unsafe_code" $W/ci.yml .cargo/config.toml`
+- **Check:** `grep -nE "lint-code|unwrap_used|unsafe_code" $W/ci.yml .cargo/config.toml`
 - **Expect:** the run at the top of this file is a step of a job behind the source
-  gate, on Linux, and has a local alias (`DOC-09`).
-- **Template:** none yet (2026-12-30). It is built in a project first.
+  gate, on Linux. Best it calls the local alias (`DOC-09`), so the list of lints
+  exists once. Then read the alias and compare it with the run above; if it is
+  missing or lacks a lint, that is a `FAIL`.
+- **Template:** `ci.yml` (job `check`), which calls the alias `lint-code`. The alias
+  goes into the project's `.cargo/config.toml`, in the same pull request as the
+  step. A project without a library crate drops `--lib`, which Cargo refuses there:
+
+  ```toml
+  [alias]
+  lint-code = """clippy --workspace --lib --bins --all-features --locked --keep-going -- \
+    -D clippy::unwrap_used -D clippy::expect_used -D clippy::panic \
+    -D clippy::unreachable -D clippy::todo -D clippy::unimplemented \
+    -D unsafe_code -D clippy::undocumented_unsafe_blocks \
+    -D clippy::allow_attributes_without_reason"""
+  ```
+
 - **Why:** until 2026-12-30 both projects had `RUST-01` only as a sentence in
   `AGENTS.md`. The code followed it, but a violation would have passed CI.
 
