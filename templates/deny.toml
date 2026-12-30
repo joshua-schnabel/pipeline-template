@@ -79,11 +79,13 @@ wildcards = "deny"
 allow-wildcard-paths = true
 # List of crates that must never be used. A stated policy that nothing
 # enforces holds only until a transitive dependency flips a default feature;
-# an entry here turns it into a build failure. The origin project bans the
-# OpenSSL stack this way (`openssl`, `openssl-sys`, `native-tls`,
-# `tokio-native-tls`) because its TLS is rustls only.
+# an entry here turns it into a build failure. The two below are RUST-08 of the
+# standard. The origin project also bans `native-tls` and `tokio-native-tls`.
 #   { name = "<crate>", reason = "<the policy it enforces, and where it is written down>" },
-deny = []
+deny = [
+    { name = "openssl", reason = "one TLS implementation, and it is rustls" },
+    { name = "openssl-sys", reason = "brings in the OpenSSL C library" },
+]
 # List of crates that are allowed to appear multiple times
 skip = []
 

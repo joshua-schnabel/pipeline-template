@@ -86,13 +86,22 @@ enable these lints. Where a lint fires on one platform only, `#[allow]` is right
 
 - **Check:** `grep -rnE -A4 'derive\(.*Deserialize' --include='*.rs' .`
 - **Expect:** `#[serde(deny_unknown_fields)]` on every struct the configuration
-  file is read into. A struct that reads one field ahead of the full parse, or an
-  answer of another program, does not need it.
+  file is read into. A struct that picks out single fields instead of being the full
+  parse, or an answer of another program, does not need it.
 - **Why:** `SEC-06`. Serde ignores an unknown field by default.
 
 ### RUST-08 · MUST · OpenSSL is banned in `deny.toml`
 
-- **Check:** `grep -nE '^\s*\{ *name = "openssl(-sys)?"' deny.toml`
+- **Check:** `grep -nE '^\s*\{ *(name|crate) = "openssl(-sys)?"' deny.toml`
 - **Expect:** both, with a reason. TLS, if the project needs it, is `rustls`.
-- **Why:** one C library less to patch in the image, and `cargo deny` stops it when a
-  dependency brings it in.
+- **Template:** `deny.toml`.
+- **Why:** `SEC-08`. `cargo deny` stops it when a dependency brings it in.
+
+### RUST-09 · MUST · Outside text is logged with `?`, not with `%`
+
+- **Check:** `grep -rnE '(trace|debug|info|warn|error)!\(' -A6 --include='*.rs' .`, and
+  look at the fields that hold text from outside.
+- **Expect:** such a field is written `body = ?text`, or the text was escaped before.
+- **Why:** `SEC-05`. `tracing-subscriber` writes a `%` field as it is, line breaks and
+  escape sequences included. It escapes the message, but not line breaks in it.
+  Measured on 2026-12-30.
