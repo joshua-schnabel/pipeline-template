@@ -131,7 +131,7 @@ ruleset).
    workflows do nothing until a release contains them.
 
 *Verify:* `MON-*`, `AUTO-*`, `DEP-08` to `DEP-11`, `DEP-13` to `DEP-15`,
-`DEP-17`. `AUTO-10` has no template yet, `DEP-03` and `DEP-16` only in part. Start each scheduled
+`DEP-17`. `DEP-03` and `DEP-16` only in part. Start each scheduled
 workflow once by hand on `main` and read its run.
 
 ## 8. Documentation

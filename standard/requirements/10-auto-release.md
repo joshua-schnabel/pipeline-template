@@ -97,11 +97,9 @@ the step that makes self-maintenance real.
 - **Why:** the weekly day would leave a known hole in the published image while
   its fix is ready.
 
-### AUTO-10 · MUST · A feature on `dev` does not hold a security fix
+### AUTO-10 · *withdrawn* · A feature on `dev` does not hold a security fix
 
-- **Check:** read the workflow of `AUTO-09`.
-- **Expect:** if `AUTO-03` would hold the release, it is built from `main` plus
-  the fix alone, and passes the same gates.
-- **Template:** none yet (2026-12-28, [ADR-0006](../../docs/adr/0006-updates-wait-48-hours-critical-fixes-do-not.md)). A project
-  without it reports `FAIL`.
-- **Why:** otherwise a fix waits for as long as a feature takes.
+Withdrawn on 2026-12-30, never built: `main` changes only through `dev`
+([ADR-0008](../../docs/adr/0008-main-changes-only-through-dev.md), `BR-09`). What
+holds a security fix is reported (`AUTO-09`), and unfinished work stays off `dev`
+(`BR-10`).

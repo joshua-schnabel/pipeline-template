@@ -72,3 +72,19 @@ Conventions (`R`, `W`) are in [`../README.md`](../README.md#conventions-in-the-c
 - **Expect:** equal counts.
 - **Why:** a bump merged into `main` is a change `dev` never saw; the next
   release pull request reverts it silently.
+
+### BR-09 · MUST · `main` changes only through `dev`
+
+- **Check:** `gh pr list -R "$R" --base main --state merged --limit 20 --json number,headRefName -q '.[]|[.number,.headRefName]|@tsv'`,
+  and `grep -n "ref: dev" $W/release-dispatch.yml`.
+- **Expect:** every head is `release/*` or `dev`, and the release branch is cut from
+  a checkout of `dev`. No exception for a security fix.
+- **Why:** [D-22](../principles.md#d-22--main-changes-only-through-dev-and-dev-takes-finished-work-only).
+
+### BR-10 · MUST · A feature is merged into `dev` when it is finished
+
+- **Check:** the agent rules and the contributor guide the profile names.
+- **Expect:** both say so, and name the way to try out an unfinished feature
+  (`IMG-11`).
+- **Why:** `dev` is what gets tested and released, and unreleased work on it holds
+  every automatic release (`AUTO-03`), a security fix included.

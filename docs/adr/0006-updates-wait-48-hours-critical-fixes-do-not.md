@@ -1,6 +1,7 @@
 # ADR-0006 — Updates wait 48 hours and ship themselves; critical fixes do not wait, majors need the maintainer
 
-**Status:** accepted · **Date:** 2026-12-28
+**Status:** accepted, section 5 replaced by
+[ADR-0008](0008-main-changes-only-through-dev.md) · **Date:** 2026-12-28
 
 ## Context
 
@@ -80,6 +81,9 @@ beside the download agrees with a second publication by the same project, such
 as its release notes, and with the bytes downloaded.
 
 ### 5. A feature on `dev` does not hold a security fix
+
+*Replaced on 2026-12-30 by [ADR-0008](0008-main-changes-only-through-dev.md):
+`main` changes only through `dev`.*
 
 If `AUTO-03` would hold the release, it is built from `main` plus the fix alone.
 

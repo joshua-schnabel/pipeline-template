@@ -301,9 +301,10 @@ integration branch, assigned to the maintainer, who merges it. (`DEP-13`,
 
 The integration branch and the published release are checked every 12 hours
 against the current databases. If a fixed version exists, only what is affected
-is updated, and the release goes out at once instead of on the weekly day. A
-feature on the integration branch does not hold it. (`DEP-15`, `DEP-16`,
-`AUTO-09`, `AUTO-10`)
+is updated, and the release goes out at once instead of on the weekly day. It
+goes through the integration branch like everything else, so an unreleased
+feature there holds it until the maintainer releases (D-22). (`DEP-15`,
+`DEP-16`, `AUTO-09`)
 
 - **Why:** daily scans reported findings and repaired none, and the weekly
   release added days to a fix that was ready.
@@ -321,3 +322,16 @@ the pipeline moves them. (`DEP-17`)
   included.
 - **Accepted risk:** a minor release can change behaviour. The project's own
   tests against the binary are what stands in the way.
+
+### D-22 — `main` changes only through `dev`, and `dev` takes finished work only
+
+There is one way to a release, a security fix included. A feature stays on its
+branch until it is finished; an image of the branch can be built to try it out.
+(`BR-09`, `BR-10`, `IMG-11`)
+
+- **Why:** what is released is then what was tested on `dev`.
+- **Accepted risk:** a finished feature that is not released yet holds an
+  automatic security release until the maintainer acts.
+- **Rejected — a release from `main` plus the fix:** a second release path for a
+  combination `dev` never had
+  ([ADR-0008](../docs/adr/0008-main-changes-only-through-dev.md)).
